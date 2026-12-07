@@ -2,25 +2,33 @@
 import Icon from './Icon.astro';
 
 interface Props {
-  href: string;
+  /** Con `href` se renderiza un enlace; sin él, un `<button>`. */
+  href?: string;
+  type?: 'button' | 'submit';
   variant?: 'primary' | 'ghost';
   /** `sm` se usa en la nav móvil; crece a `md` desde 768px. */
   size?: 'md' | 'sm';
   hasArrow?: boolean;
+  /** Destello de una pasada al entrar el cursor (`.btn-shine` en motion.css). Úsalo con moderación. */
+  hasShine?: boolean;
   isFullWidth?: boolean;
   /** Nombre del evento en Umami (data-umami-event). */
   event?: string;
   class?: string;
+  [key: `data-${string}`]: string | undefined;
 }
 
 const {
   href,
+  type = 'button',
   variant = 'primary',
   size = 'md',
   hasArrow = false,
+  hasShine = false,
   isFullWidth = false,
   event,
   class: className,
+  ...dataAttributes
 } = Astro.props;
 
 const VARIANTS = {
@@ -37,20 +45,24 @@ const SIZES = {
   },
 } as const;
 
-const sizeClass = SIZES[size][variant];
+const Tag = href ? 'a' : 'button';
+const classes = [
+  'btn inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap disabled:cursor-wait disabled:opacity-70',
+  VARIANTS[variant],
+  SIZES[size][variant],
+  isFullWidth && 'w-full',
+  hasShine && 'btn-shine',
+  className,
+];
 ---
 
-<a
+<Tag
   href={href}
+  type={href ? undefined : type}
   data-umami-event={event}
-  class:list={[
-    'btn inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap',
-    VARIANTS[variant],
-    sizeClass,
-    isFullWidth && 'w-full',
-    className,
-  ]}
+  class:list={classes}
+  {...dataAttributes}
 >
   <slot />
   {hasArrow && <Icon name="arrow-right" size={16} class="btn-arrow" />}
-</a>
+</Tag>

@@ -1,0 +1,66 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+import AuthHeading from '../components/auth/AuthHeading.astro';
+import AuthNotice from '../components/auth/AuthNotice.astro';
+import AuthSwitch from '../components/auth/AuthSwitch.astro';
+import FormDivider from '../components/auth/FormDivider.astro';
+import SocialButtons from '../components/auth/SocialButtons.astro';
+import TextField from '../components/auth/TextField.astro';
+import Button from '../components/ui/Button.astro';
+import { COMING_SOON_PATH, ROUTES } from '../config/site';
+
+const PASSWORD_MIN_LENGTH = 8;
+---
+
+<AuthLayout title="Crear cuenta">
+  <AuthHeading
+    title="Crea tu cuenta"
+    description="Compra, activa y administra tus licencias de Adobe con factura y soporte en español."
+  />
+
+  <div class="mt-8">
+    <SocialButtons verb="Regístrate" />
+  </div>
+
+  <div class="my-7">
+    <FormDivider label="o con tu correo" />
+  </div>
+
+  <form
+    method="dialog"
+    data-auth-form
+    class="flex flex-col gap-5"
+    data-preview-message="Estamos terminando el registro de cuentas. Tus datos no se guardaron; muy pronto podrás crear tu cuenta desde aquí."
+  >
+    <TextField id="register-name" name="name" label="Nombre completo" autocomplete="name" placeholder="Como aparece en tu factura" />
+    <TextField id="register-email" name="email" type="email" label="Correo electrónico" autocomplete="email" placeholder="tu@correo.com" />
+    <TextField
+      id="register-password"
+      name="password"
+      type="password"
+      label="Contraseña"
+      autocomplete="new-password"
+      minLength={PASSWORD_MIN_LENGTH}
+      hint={`Mínimo ${PASSWORD_MIN_LENGTH} caracteres.`}
+    />
+
+    <label class="flex items-start gap-3 text-[13px] leading-[1.55] text-muted">
+      <input
+        type="checkbox"
+        name="terms"
+        required
+        class="mt-0.5 size-[18px] shrink-0 cursor-pointer rounded accent-accent"
+      />
+      <span>
+        Acepto los <a href={COMING_SOON_PATH} class="font-medium text-accent-soft hover:underline">Términos</a> y el
+        <a href={COMING_SOON_PATH} class="font-medium text-accent-soft hover:underline">Aviso de privacidad</a>.
+      </span>
+    </label>
+
+    <Button type="submit" isFullWidth event="auth-register-submit">Crear cuenta</Button>
+
+    <AuthNotice />
+  </form>
+
+  <AuthSwitch question="¿Ya tienes cuenta?" linkLabel="Inicia sesión" href={ROUTES.login} />
+</AuthLayout>

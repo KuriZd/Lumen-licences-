@@ -1,0 +1,92 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+import AuthHeading from '../components/auth/AuthHeading.astro';
+import AuthNotice from '../components/auth/AuthNotice.astro';
+import AuthSwitch from '../components/auth/AuthSwitch.astro';
+import FormDivider from '../components/auth/FormDivider.astro';
+import SocialButtons from '../components/auth/SocialButtons.astro';
+import TextField from '../components/auth/TextField.astro';
+import Button from '../components/ui/Button.astro';
+import { ROUTES } from '../config/site';
+
+const MODES = [
+  { value: 'password', label: 'Contraseña' },
+  { value: 'magic', label: 'Enlace por correo' },
+] as const;
+---
+
+<AuthLayout title="Iniciar sesión">
+  <AuthHeading title="Inicia sesión" description="Accede a tus licencias, facturas y soporte." />
+
+  <div class="mt-8">
+    <SocialButtons />
+  </div>
+
+  <div class="my-7">
+    <FormDivider label="o con tu correo" />
+  </div>
+
+  <form
+    method="dialog"
+    data-auth-form
+    class="flex flex-col gap-5"
+    data-message-password="Estamos terminando el acceso a cuentas. Muy pronto podrás iniciar sesión desde aquí; mientras tanto, escríbenos y te ayudamos."
+    data-message-magic="Los enlaces de acceso por correo estarán disponibles muy pronto. Por ahora no se ha enviado ningún correo."
+  >
+    <div
+      role="radiogroup"
+      aria-label="Forma de acceso"
+      class="grid grid-cols-2 gap-1 rounded-full border border-border/8 bg-surface p-1.5"
+    >
+      {
+        MODES.map((mode, index) => (
+          <label class="flex h-9 cursor-pointer items-center justify-center rounded-full text-sm font-medium text-muted transition-colors has-checked:bg-border/10 has-checked:text-text has-focus-visible:outline-2 has-focus-visible:outline-accent">
+            <input
+              type="radio"
+              name="mode"
+              value={mode.value}
+              checked={index === 0}
+              data-auth-mode
+              class="sr-only"
+            />
+            {mode.label}
+          </label>
+        ))
+      }
+    </div>
+
+    <TextField id="login-email" name="email" type="email" label="Correo electrónico" autocomplete="email" placeholder="tu@correo.com" />
+
+    <fieldset data-mode-section="password" class="contents">
+      <TextField id="login-password" name="password" type="password" label="Contraseña" autocomplete="current-password">
+        <a
+          slot="aside"
+          href={ROUTES.recover}
+          class="text-[13px] font-medium text-accent-soft underline-offset-4 hover:underline"
+        >
+          ¿Olvidaste tu contraseña?
+        </a>
+      </TextField>
+    </fieldset>
+
+    <fieldset data-mode-section="magic" hidden disabled class="contents">
+      <p class="text-[13px] leading-[1.55] text-muted">
+        Te enviaremos un enlace de acceso a tu correo. Sin contraseñas que recordar.
+      </p>
+    </fieldset>
+
+    <Button
+      type="submit"
+      isFullWidth
+      event="auth-login-submit"
+      data-label-password="Iniciar sesión"
+      data-label-magic="Enviar enlace de acceso"
+    >
+      Iniciar sesión
+    </Button>
+
+    <AuthNotice />
+  </form>
+
+  <AuthSwitch question="¿No tienes cuenta?" linkLabel="Crea una" href={ROUTES.register} />
+</AuthLayout>

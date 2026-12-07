@@ -1,0 +1,15 @@
+---
+import Icon from '../ui/Icon.astro';
+---
+
+<!-- El texto lo pone src/scripts/auth.ts; role="status" lo anuncia a lectores de pantalla. -->
+<div
+  role="status"
+  aria-live="polite"
+  data-auth-notice
+  hidden
+  class="flex gap-3 rounded-2xl border border-accent/30 bg-accent/10 p-4 text-sm leading-[1.55]"
+>
+  <Icon name="info" size={18} class="mt-px text-accent-soft" />
+  <p data-auth-notice-text></p>
+</div>

@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/ui/Logo.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
+import LicenseCard from '../components/ui/LicenseCard.astro';
+import InvoiceTable from '../components/account/InvoiceTable.astro';
+import { SAMPLE_ACCOUNT as account, formatDate } from '../data/account';
+import { COMING_SOON_PATH, HOME_PATH, ROUTES } from '../config/site';
+
+interface QuickAction {
+  icon: IconName;
+  title: string;
+  description: string;
+  href: string;
+  isExternal?: boolean;
+}
+
+const QUICK_ACTIONS: readonly QuickAction[] = [
+  {
+    icon: 'download',
+    title: 'Instalar tus apps',
+    description: 'Descarga la app de Creative Cloud e inicia sesión con tu Adobe ID.',
+    href: 'https://creativecloud.adobe.com/apps/download/creative-cloud',
+    isExternal: true,
+  },
+  {
+    icon: 'zap',
+    title: 'Cambiar de plan',
+    description: 'Pasa a otra app, a todas las apps o a un plan para tu equipo.',
+    href: `${HOME_PATH}#planes`,
+  },
+  {
+    icon: 'message',
+    title: 'Hablar con soporte',
+    description: 'Te ayudamos a instalar, activar o migrar, en español.',
+    href: COMING_SOON_PATH,
+  },
+];
+
+const ACCOUNT_DETAILS: readonly { label: string; value: string }[] = [
+  { label: 'Nombre', value: account.fullName },
+  { label: 'Correo', value: account.email },
+  { label: 'Adobe ID vinculado', value: account.adobeId },
+  { label: 'Método de pago', value: account.paymentMethod },
+  { label: 'RFC para facturar', value: account.billingRfc },
+];
+
+const initials = account.fullName
+  .split(' ')
+  .map((part) => part.charAt(0))
+  .slice(0, 2)
+  .join('');
+---
+
+<Base title="Mi cuenta · Lumen Licencias" isNoIndex>
+  <header class="page-x border-b border-border/8">
+    <div class="mx-auto flex h-[72px] max-w-page items-center justify-between">
+      <Logo isCompact />
+      <div class="flex items-center gap-3 md:gap-5">
+        <span class="hidden text-sm text-muted sm:inline">{account.email}</span>
+        <span
+          class="grid size-9 place-items-center rounded-full bg-accent text-sm font-semibold text-on-accent"
+          aria-hidden="true">{initials}</span
+        >
+        <a
+          href={ROUTES.login}
+          class="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-text"
+        >
+          <Icon name="log-out" size={16} />
+          <span class="max-sm:sr-only">Cerrar sesión</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-x border-b border-lime/15 bg-lime/8">
+    <p class="mx-auto flex max-w-page items-center gap-2.5 py-3 text-[13px] text-lime">
+      <Icon name="info" size={16} />
+      Vista previa con datos de ejemplo. El acceso a cuentas estará disponible muy pronto.
+    </p>
+  </div>
+
+  <main class="page-x pt-10 pb-20 md:pt-14 md:pb-[120px]">
+    <div class="mx-auto max-w-page">
+      <div class="enter">
+        <h1 class="text-[36px] leading-[1.15] font-semibold tracking-[-0.03em] md:text-[48px]">
+          Hola, <span class="heading-accent">{account.firstName}.</span>
+        </h1>
+        <p class="mt-3 text-base text-muted md:text-lg">Tus licencias, facturas y datos, en un solo lugar.</p>
+      </div>
+
+      <div class="mt-10 grid gap-4 md:gap-5 lg:grid-cols-[400px_minmax(0,1fr)]">
+        <div class="flex flex-col gap-3">
+          <LicenseCard
+            class="enter lg:min-h-[340px]"
+            planName={account.license.planName}
+            details={account.license.details}
+            storagePercent={account.license.storagePercent}
+            ariaLabel="Tu licencia activa"
+            fillDelayMs={400}
+            pingDelayMs={600}
+          />
+          <p class="px-2 text-[13px] text-muted">
+            Se renueva el <span class="text-text tabular-nums">{formatDate(account.license.renewsOn)}</span>.
+            <a href={COMING_SOON_PATH} class="font-medium text-accent-soft hover:underline">Administrar renovación</a>
+          </p>
+        </div>
+
+        <section class="card flex flex-col p-6 md:p-8" aria-labelledby="actions-title">
+          <h2 id="actions-title" class="text-xl font-semibold tracking-tight md:text-[22px]">Accesos rápidos</h2>
+          <ul class="mt-4 flex flex-1 flex-col divide-y divide-border/8">
+            {
+              QUICK_ACTIONS.map((action) => (
+                <li>
+                  <a
+                    href={action.href}
+                    target={action.isExternal ? '_blank' : undefined}
+                    rel={action.isExternal ? 'noopener noreferrer' : undefined}
+                    class="link-arrow group flex items-center gap-4 py-5"
+                  >
+                    <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent-soft">
+                      <Icon name={action.icon} size={20} />
+                    </span>
+                    <span class="flex-1">
+                      <span class="block font-semibold group-hover:text-accent-soft">{action.title}</span>
+                      <span class="mt-1 block text-sm text-muted">{action.description}</span>
+                    </span>
+                    <Icon name="arrow-right" size={18} class="btn-arrow text-muted" />
+                    {action.isExternal && <span class="sr-only">(se abre en una pestaña nueva)</span>}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+
+      <div class="mt-4 md:mt-5">
+        <InvoiceTable invoices={account.invoices} />
+      </div>
+
+      <section class="card mt-4 p-6 md:mt-5 md:p-8" aria-labelledby="details-title">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 id="details-title" class="text-xl font-semibold tracking-tight md:text-[22px]">Datos de la cuenta</h2>
+          <a href={COMING_SOON_PATH} class="text-sm font-semibold text-accent-soft hover:underline">Editar</a>
+        </div>
+        <dl class="mt-6 grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            ACCOUNT_DETAILS.map((detail) => (
+              <div>
+                <dt class="text-[13px] text-muted">{detail.label}</dt>
+                <dd class="mt-1 font-medium break-words">{detail.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </div>
+  </main>
+</Base>

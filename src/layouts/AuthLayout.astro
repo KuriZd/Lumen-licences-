@@ -1,0 +1,82 @@
+---
+import Base from './Base.astro';
+import Logo from '../components/ui/Logo.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
+import LicenseCard from '../components/ui/LicenseCard.astro';
+import { COMING_SOON_PATH, HOME_PATH } from '../config/site';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+
+const PANEL_POINTS: readonly { icon: IconName; label: string }[] = [
+  { icon: 'shield-check', label: 'Licencias originales en tu Adobe ID' },
+  { icon: 'file-text', label: 'Tus facturas CFDI siempre a la mano' },
+  { icon: 'message', label: 'Soporte humano en español' },
+];
+const YEAR = new Date().getFullYear();
+---
+
+<Base title={`${title} · Lumen Licencias`} isNoIndex>
+  <div class="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div class="flex flex-col px-5 py-6 md:px-10 md:py-8">
+      <header class="flex items-center justify-between">
+        <Logo isCompact />
+        <a
+          href={HOME_PATH}
+          class="link-arrow inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-text"
+        >
+          <Icon name="arrow-left" size={16} />
+          Volver al inicio
+        </a>
+      </header>
+
+      <main class="flex flex-1 items-center justify-center py-12 md:py-16" data-auth-scope>
+        <div class="enter w-full max-w-[400px]">
+          <slot />
+        </div>
+      </main>
+
+      <footer class="flex flex-wrap justify-between gap-3 text-[13px] text-muted">
+        <p>© {YEAR} Lumen Licencias</p>
+        <nav aria-label="Legal" class="flex gap-5">
+          <a href={COMING_SOON_PATH} class="hover:text-text">Términos</a>
+          <a href={COMING_SOON_PATH} class="hover:text-text">Privacidad</a>
+        </nav>
+      </footer>
+    </div>
+
+    <aside class="hidden p-4 lg:block" aria-label="Lumen Licencias">
+      <div
+        class="relative flex h-full flex-col justify-center overflow-hidden rounded-[32px] border border-border/8 bg-surface px-12 py-16 xl:px-20"
+      >
+        <div
+          class="glow enter-glow -top-[200px] left-1/2 h-[480px] w-[720px] -translate-x-1/2 bg-accent/30"
+          aria-hidden="true"
+        >
+        </div>
+        <div class="relative mx-auto w-full max-w-[440px]">
+          <p class="text-[40px] leading-[1.1] font-semibold tracking-[-0.03em] xl:text-[48px]">
+            Tus licencias,<br /><span class="heading-accent">en un solo lugar.</span>
+          </p>
+          <LicenseCard class="enter mt-10 min-h-[340px]" fillDelayMs={500} pingDelayMs={700} />
+          <ul class="mt-8 flex flex-col gap-3 text-[15px] text-muted">
+            {
+              PANEL_POINTS.map((point) => (
+                <li class="flex items-center gap-3">
+                  <Icon name={point.icon} size={18} class="text-accent-soft" />
+                  {point.label}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/auth';
+</script>

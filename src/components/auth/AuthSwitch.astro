@@ -1,0 +1,14 @@
+---
+/** Línea final: "¿No tienes cuenta? Crear cuenta". */
+interface Props {
+  question: string;
+  linkLabel: string;
+  href: string;
+}
+const { question, linkLabel, href } = Astro.props;
+---
+
+<p class="mt-8 text-center text-sm text-muted">
+  {question}
+  <a href={href} class="font-semibold text-accent-soft underline-offset-4 hover:underline">{linkLabel}</a>
+</p>

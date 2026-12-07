@@ -1,0 +1,29 @@
+---
+import AuthLayout from '../layouts/AuthLayout.astro';
+import AuthHeading from '../components/auth/AuthHeading.astro';
+import AuthNotice from '../components/auth/AuthNotice.astro';
+import AuthSwitch from '../components/auth/AuthSwitch.astro';
+import TextField from '../components/auth/TextField.astro';
+import Button from '../components/ui/Button.astro';
+import { ROUTES } from '../config/site';
+---
+
+<AuthLayout title="Recuperar contraseña">
+  <AuthHeading
+    title="Recupera tu contraseña"
+    description="Escribe el correo de tu cuenta y te enviaremos un enlace para crear una nueva."
+  />
+
+  <form
+    method="dialog"
+    data-auth-form
+    class="mt-8 flex flex-col gap-5"
+    data-preview-message="La recuperación de contraseña estará disponible muy pronto. Por ahora no se ha enviado ningún correo; si necesitas ayuda, escríbenos."
+  >
+    <TextField id="recover-email" name="email" type="email" label="Correo electrónico" autocomplete="email" placeholder="tu@correo.com" />
+    <Button type="submit" isFullWidth event="auth-recover-submit">Enviar enlace</Button>
+    <AuthNotice />
+  </form>
+
+  <AuthSwitch question="¿La recordaste?" linkLabel="Inicia sesión" href={ROUTES.login} />
+</AuthLayout>
