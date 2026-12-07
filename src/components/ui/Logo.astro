@@ -9,10 +9,60 @@ interface Props {
 const { href = HOME_PATH, isCompact = false } = Astro.props;
 ---
 
-<a href={href} class="inline-flex items-center gap-2.5" aria-label="Lumen Licencias, inicio">
-  <span class="grid size-[30px] place-items-center rounded-lg bg-accent" aria-hidden="true">
-    <span class="size-2.5 rounded-full bg-on-accent"></span>
+<a href={href} class="logo group/logo inline-flex items-center gap-2.5 rounded-lg" aria-label="Lumen Licencias, inicio">
+  <span class="logo-mark grid size-[30px] place-items-center rounded-lg bg-accent" aria-hidden="true">
+    <span class="logo-aperture size-2.5 rounded-full bg-on-accent"></span>
   </span>
   <span class="text-xl font-bold tracking-tight">Lumen</span>
-  <span class:list={['text-[15px] text-muted', isCompact && 'max-sm:hidden']}>licencias</span>
+  <span
+    class:list={[
+      'text-[15px] text-muted transition-colors duration-200 group-hover/logo:text-text',
+      isCompact && 'max-sm:hidden',
+    ]}>licencias</span
+  >
 </a>
+
+<style>
+  /* Microinteracción: el punto se abre como un diafragma (la "luz" de Lumen). */
+  .logo-mark {
+    transition:
+      transform var(--duration-spring-snappy) var(--ease-spring-snappy),
+      box-shadow 300ms var(--ease-out-expo);
+  }
+
+  .logo-aperture {
+    transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  @media (hover: hover) {
+    .logo:hover .logo-mark {
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 18%, transparent);
+    }
+
+    .logo:hover .logo-aperture {
+      transform: scale(1.5);
+    }
+  }
+
+  .logo:focus-visible .logo-aperture {
+    transform: scale(1.5);
+  }
+
+  .logo:active .logo-mark {
+    transform: scale(0.92);
+    transition-duration: 100ms, 300ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo-mark,
+    .logo-aperture {
+      transition-property: box-shadow;
+    }
+
+    .logo:hover .logo-aperture,
+    .logo:focus-visible .logo-aperture,
+    .logo:active .logo-mark {
+      transform: none;
+    }
+  }
+</style>

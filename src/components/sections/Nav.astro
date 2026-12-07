@@ -1,126 +1,318 @@
 ---
 import Logo from '../ui/Logo.astro';
 import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
 import { NAV_LINKS } from '../../data/navigation';
-import { COMING_SOON_PATH } from '../../config/site';
+import { COMING_SOON_PATH, ROUTES } from '../../config/site';
 ---
 
-<div class="page-x fixed inset-x-0 top-3 z-50 md:top-6">
-  <nav
-    aria-label="Principal"
-    class="relative mx-auto flex h-[60px] max-w-page items-center justify-between rounded-full border border-border/8 bg-surface/70 pr-2.5 pl-5 backdrop-blur-xl md:h-[70px] md:pr-[11px] md:pl-[23px]"
-  >
+<!-- Centinela en el flujo del documento: cuando sale de vista, la nav se compacta. -->
+<span class="pointer-events-none absolute inset-x-0 top-0 h-6" aria-hidden="true" data-nav-sentinel></span>
+
+<div class="nav-wrap page-x fixed inset-x-0 top-3 z-50 md:top-6" data-nav>
+  <nav aria-label="Principal" class="nav-shell relative mx-auto flex items-center justify-between rounded-full">
     <Logo isCompact />
 
-    <ul class="hidden gap-9 text-[15px] text-muted xl:flex">
-      {
-        NAV_LINKS.map((link) => (
-          <li>
-            <a href={link.href} class="transition-colors hover:text-text">
-              {link.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-
-    <div class="flex items-center gap-2 md:gap-5">
-      <a
-        href={COMING_SOON_PATH}
-        data-umami-event="nav-login"
-        class="hidden text-[15px] font-medium transition-colors hover:text-accent-soft md:inline">Iniciar sesión</a
-      >
-      <Button href={COMING_SOON_PATH} size="sm" hasArrow event="nav-comprar">Comprar</Button>
-      <button
-        type="button"
-        class="grid size-10 place-items-center rounded-full bg-border/5 text-text xl:hidden"
-        aria-label="Abrir menú"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        data-menu-toggle
-      >
-        <Icon name="menu" size={20} class="menu-icon-open" />
-        <Icon name="close" size={20} class="menu-icon-close hidden" />
-      </button>
-    </div>
-
-    <div
-      id="mobile-menu"
-      hidden
-      class="absolute inset-x-0 top-[calc(100%+8px)] rounded-3xl border border-border/8 bg-surface p-3 shadow-2xl shadow-black/60 xl:hidden"
-    >
-      <ul class="flex flex-col">
+    <div class="relative hidden xl:block" data-nav-links>
+      <span class="nav-pill" aria-hidden="true" data-nav-pill></span>
+      <ul class="flex items-center gap-1">
         {
           NAV_LINKS.map((link) => (
             <li>
-              <a href={link.href} class="block rounded-2xl px-4 py-3 text-base font-medium hover:bg-border/5">
+              <a href={link.href} class="nav-link" data-nav-link>
                 {link.label}
               </a>
             </li>
           ))
         }
-        <li class="mt-2 border-t border-border/8 pt-2 md:hidden">
-          <a
-            href={COMING_SOON_PATH}
-            data-umami-event="nav-login"
-            class="block rounded-2xl px-4 py-3 text-base font-medium text-accent-soft hover:bg-border/5"
-            >Iniciar sesión</a
-          >
+      </ul>
+    </div>
+
+    <div class="flex items-center gap-2 md:gap-4">
+      <a href={ROUTES.login} data-umami-event="nav-login" class="nav-login hidden md:inline-flex">Iniciar sesión</a>
+      <Button href={COMING_SOON_PATH} size="sm" hasArrow hasShine event="nav-comprar">Comprar</Button>
+      <button
+        type="button"
+        class="menu-toggle relative grid size-10 place-items-center rounded-full xl:hidden"
+        aria-label="Abrir menú"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span class="menu-line" data-line="top"></span>
+        <span class="menu-line" data-line="bottom"></span>
+      </button>
+    </div>
+
+    <div id="mobile-menu" hidden class="mobile-menu absolute inset-x-0 top-[calc(100%+8px)] p-2 xl:hidden">
+      <ul class="flex flex-col">
+        {
+          NAV_LINKS.map((link) => (
+            <li data-menu-item>
+              <a href={link.href} class="mobile-link" data-nav-link>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        <li data-menu-item class="mt-1 border-t border-border/8 pt-1 md:hidden">
+          <a href={ROUTES.login} data-umami-event="nav-login" class="mobile-link text-accent-soft">Iniciar sesión</a>
         </li>
       </ul>
     </div>
   </nav>
 </div>
 
-<script>
-  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const menu = document.getElementById('mobile-menu');
+<style>
+  /* ---------- Contenedor ---------- */
 
-  /** Entrada 240ms, salida 150ms: salir siempre es más rápido que entrar. */
-  const MENU_ENTER_MS = 240;
-  const MENU_EXIT_MS = 150;
-  const EASE_OUT_EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  .nav-wrap {
+    transition: transform var(--duration-spring-soft) var(--ease-spring-soft);
+  }
 
-  let isMenuOpen = false;
-  let menuAnimation: Animation | null = null;
+  .nav-shell {
+    --nav-h: 60px;
+    height: var(--nav-h);
+    max-width: var(--container-page);
+    padding-inline: 16px 8px;
+    background-color: color-mix(in srgb, var(--color-surface) 62%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid color-mix(in srgb, var(--color-border) 8%, transparent);
+    /* Filo de luz superior: el cristal recibe luz desde arriba. */
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-border) 7%, transparent);
+    transition:
+      height var(--duration-spring-soft) var(--ease-spring-soft),
+      max-width var(--duration-spring-soft) var(--ease-spring-soft),
+      background-color 300ms var(--ease-out-expo);
+    animation: nav-enter var(--duration-spring-soft) var(--ease-spring-soft) both;
+  }
 
-  const menuFrames = (): Keyframe[] => {
-    const allowsMotion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    return allowsMotion
-      ? [
-          { opacity: 0, transform: 'translateY(-8px) scale(0.98)' },
-          { opacity: 1, transform: 'none' },
-        ]
-      : [{ opacity: 0 }, { opacity: 1 }];
-  };
-
-  const setOpen = (isOpen: boolean): void => {
-    if (!toggle || !menu || isOpen === isMenuOpen) return;
-    isMenuOpen = isOpen;
-    toggle.setAttribute('aria-expanded', String(isOpen));
-    toggle.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
-    toggle.querySelector('.menu-icon-open')?.classList.toggle('hidden', isOpen);
-    toggle.querySelector('.menu-icon-close')?.classList.toggle('hidden', !isOpen);
-
-    // Una animación en curso se reemplaza: abrir/cerrar rápido no deja el menú a medias.
-    menuAnimation?.cancel();
-    if (isOpen) {
-      menu.hidden = false;
-      menuAnimation = menu.animate(menuFrames(), { duration: MENU_ENTER_MS, easing: EASE_OUT_EXPO });
-      return;
+  @media (width >= 48rem) {
+    .nav-shell {
+      --nav-h: 70px;
+      padding-inline: 23px 11px;
     }
-    menuAnimation = menu.animate([...menuFrames()].reverse(), { duration: MENU_EXIT_MS, easing: 'ease-in' });
-    menuAnimation.onfinish = () => {
-      if (!isMenuOpen) menu.hidden = true;
-    };
-  };
+  }
 
-  toggle?.addEventListener('click', () => setOpen(!isMenuOpen));
-  menu?.addEventListener('click', (event) => {
-    if ((event.target as HTMLElement).closest('a')) setOpen(false);
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setOpen(false);
-  });
+  /* Compacta: más baja, más angosta y con el cristal más opaco para leer sobre contenido. */
+  [data-nav][data-scrolled] .nav-shell {
+    --nav-h: 52px;
+    max-width: 1080px;
+    background-color: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  }
+
+  @media (width >= 48rem) {
+    [data-nav][data-scrolled] {
+      transform: translateY(-12px);
+    }
+
+    [data-nav][data-scrolled] .nav-shell {
+      --nav-h: 56px;
+    }
+  }
+
+  @keyframes nav-enter {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+
+  /*
+   * Luz ambiental: el borde se ilumina alrededor del cursor. Una máscara deja visible
+   * solo el anillo de 1px del borde.
+   */
+  .nav-shell::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      180px circle at var(--light-x, 50%) 0%,
+      color-mix(in srgb, var(--color-accent-soft) 70%, transparent),
+      transparent 70%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out-expo);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .nav-shell:hover::before {
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Enlaces y píldora compartida ---------- */
+
+  .nav-link {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding-inline: 14px;
+    border-radius: 9999px;
+    font-size: 15px;
+    color: var(--color-muted);
+    transition: color 200ms var(--ease-out-expo);
+  }
+
+  .nav-link:hover,
+  .nav-link[data-pill-target],
+  .nav-link[aria-current] {
+    color: var(--color-text);
+  }
+
+  /* Un solo elemento que viaja entre opciones (equivalente a layoutId de Motion). */
+  .nav-pill {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 36px;
+    width: var(--pill-w, 0px);
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--color-border) 7%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-border) 9%, transparent);
+    transform: translate(var(--pill-x, 0px), -50%);
+    opacity: 0;
+    transition:
+      transform var(--duration-spring-snappy) var(--ease-spring-snappy),
+      width var(--duration-spring-snappy) var(--ease-spring-snappy),
+      opacity 200ms var(--ease-out-expo);
+  }
+
+  .nav-pill[data-visible] {
+    opacity: 1;
+  }
+
+  /* Primera aparición: se coloca sin viajar desde x=0, solo se funde. */
+  .nav-pill[data-instant] {
+    transition: opacity 200ms var(--ease-out-expo);
+  }
+
+  .nav-login {
+    align-items: center;
+    height: 36px;
+    padding-inline: 4px;
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 200ms var(--ease-out-expo);
+  }
+
+  .nav-login:hover {
+    color: var(--color-accent-soft);
+  }
+
+  /* ---------- Menú móvil ---------- */
+
+  .menu-toggle {
+    background-color: color-mix(in srgb, var(--color-border) 5%, transparent);
+    transition:
+      background-color 200ms var(--ease-out-expo),
+      transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  .menu-toggle:hover {
+    background-color: color-mix(in srgb, var(--color-border) 10%, transparent);
+  }
+
+  .menu-toggle:active {
+    transform: scale(0.92);
+    transition-duration: 200ms, 100ms;
+  }
+
+  /* Dos líneas que se cruzan en una X. */
+  .menu-line {
+    position: absolute;
+    inset: 0;
+    width: 16px;
+    height: 1.5px;
+    margin: auto;
+    border-radius: 1px;
+    background-color: currentColor;
+    transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  .menu-line[data-line='top'] {
+    transform: translateY(-3.5px);
+  }
+
+  .menu-line[data-line='bottom'] {
+    transform: translateY(3.5px);
+  }
+
+  [aria-expanded='true'] .menu-line[data-line='top'] {
+    transform: rotate(45deg);
+  }
+
+  [aria-expanded='true'] .menu-line[data-line='bottom'] {
+    transform: rotate(-45deg);
+  }
+
+  .mobile-menu {
+    border-radius: 24px;
+    border: 1px solid color-mix(in srgb, var(--color-border) 8%, transparent);
+    background-color: var(--color-surface);
+    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.7);
+    transform-origin: top right;
+  }
+
+  .mobile-link {
+    display: block;
+    border-radius: 16px;
+    padding: 12px 16px;
+    font-size: 16px;
+    font-weight: 500;
+    transition: background-color 150ms var(--ease-out-expo);
+  }
+
+  .mobile-link:hover,
+  .mobile-link:focus-visible {
+    background-color: color-mix(in srgb, var(--color-border) 5%, transparent);
+  }
+
+  .mobile-link[aria-current] {
+    background-color: color-mix(in srgb, var(--color-border) 7%, transparent);
+  }
+
+  /* ---------- Movimiento reducido ---------- */
+  /* Sin desplazamientos ni resortes: cambios de estado instantáneos o fundidos. */
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-wrap,
+    .nav-pill,
+    .menu-line,
+    .menu-toggle {
+      transition-property: opacity, background-color, color;
+    }
+
+    .nav-shell {
+      transition-property: background-color;
+      animation-name: nav-fade;
+    }
+
+    .menu-toggle:active {
+      transform: none;
+    }
+
+    .nav-shell::before {
+      display: none;
+    }
+
+    @keyframes nav-fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { initNav } from '../../scripts/nav';
+
+  initNav();
 </script>
