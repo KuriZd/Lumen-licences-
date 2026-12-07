@@ -20,7 +20,7 @@ const savingsLabel = `Ahorra ${ANNUAL_SAVINGS_PERCENT ?? '[X]'}%`;
   <div
     role="radiogroup"
     aria-label="Periodo de facturación"
-    class="mx-auto mt-[18px] flex w-fit items-center gap-1 rounded-full border border-border/8 bg-surface p-1.5"
+    class="relative mx-auto mt-[18px] flex w-fit items-center gap-1 rounded-full border border-border/8 bg-surface p-1.5"
     data-billing-toggle
   >
     <button
@@ -28,7 +28,7 @@ const savingsLabel = `Ahorra ${ANNUAL_SAVINGS_PERCENT ?? '[X]'}%`;
       role="radio"
       aria-checked="false"
       data-billing="monthly"
-      class="billing-option h-[37px] rounded-full px-5 text-sm font-medium text-muted transition-colors"
+      class="billing-option relative z-10 h-[37px] rounded-full px-5 text-sm font-medium text-muted transition-colors"
     >
       Mensual
     </button>
@@ -37,10 +37,11 @@ const savingsLabel = `Ahorra ${ANNUAL_SAVINGS_PERCENT ?? '[X]'}%`;
       role="radio"
       aria-checked="true"
       data-billing="annual"
-      class="billing-option flex h-[41px] items-center gap-2 rounded-full px-5 pr-2.5 text-sm font-medium text-muted transition-colors"
+      class="billing-option relative z-10 flex h-[41px] items-center gap-2 rounded-full px-5 pr-2.5 text-sm font-medium text-muted transition-colors"
     >
       Anual <Badge>{savingsLabel}</Badge>
     </button>
+    <span class="billing-indicator" aria-hidden="true" data-billing-indicator></span>
   </div>
 
   <div class="mx-auto mt-10 grid max-w-[480px] gap-4 md:mt-12 md:gap-5 xl:max-w-page xl:grid-cols-3 xl:items-end">
@@ -52,37 +53,104 @@ const savingsLabel = `Ahorra ${ANNUAL_SAVINGS_PERCENT ?? '[X]'}%`;
     <a
       href={COMING_SOON_PATH}
       data-umami-event="precios-ver-acrobat"
-      class="inline-flex items-center gap-2 font-semibold text-accent-soft hover:underline"
+      class="link-arrow inline-flex items-center gap-2 font-semibold text-accent-soft hover:underline"
     >
-      Ver Acrobat <Icon name="arrow-right" size={16} />
+      Ver Acrobat <Icon name="arrow-right" size={16} class="btn-arrow" />
     </a>
   </p>
 </section>
 
 <style>
+  /* Sin JS: el fondo va en la opción activa. Con JS: lo dibuja el indicador deslizante. */
   .billing-option[aria-checked='true'] {
     background-color: color-mix(in srgb, var(--color-border) 10%, transparent);
     color: var(--color-text);
+  }
+
+  [data-billing-toggle].has-indicator .billing-option[aria-checked='true'] {
+    background-color: transparent;
+  }
+
+  .billing-indicator {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 9999px;
+    background-color: color-mix(in srgb, var(--color-border) 10%, transparent);
+    transition:
+      transform 360ms var(--ease-out-expo),
+      width 360ms var(--ease-out-expo),
+      height 360ms var(--ease-out-expo);
+  }
+
+  [data-billing-toggle].has-indicator .billing-indicator {
+    display: block;
+  }
+
+  .billing-indicator.is-instant {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .billing-indicator {
+      transition: none;
+    }
   }
 </style>
 
 <script>
   type Billing = 'monthly' | 'annual';
 
+  const PRICE_SWAP_MS = 260;
+  const EASE_OUT_EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+  const toggle = document.querySelector<HTMLElement>('[data-billing-toggle]');
+  const indicator = document.querySelector<HTMLElement>('[data-billing-indicator]');
+  const allowsMotion = (): boolean => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const activeOption = (): HTMLElement | null =>
+    toggle?.querySelector<HTMLElement>('[data-billing][aria-checked="true"]') ?? null;
+
+  /** Coloca el indicador bajo la opción activa; `isInstant` evita animar (carga y resize). */
+  const placeIndicator = (isInstant: boolean): void => {
+    const option = activeOption();
+    if (!indicator || !option) return;
+    indicator.classList.toggle('is-instant', isInstant);
+    indicator.style.width = `${option.offsetWidth}px`;
+    indicator.style.height = `${option.offsetHeight}px`;
+    indicator.style.transform = `translate(${option.offsetLeft}px, ${option.offsetTop}px)`;
+  };
+
+  /** Cambia el texto con un fundido corto (y un leve ascenso si hay movimiento permitido). */
+  const swapText = (el: HTMLElement, text: string): void => {
+    if (el.textContent === text) return;
+    el.textContent = text;
+    const from: Keyframe = allowsMotion() ? { opacity: 0, transform: 'translateY(6px)' } : { opacity: 0 };
+    el.animate([from, { opacity: 1, transform: 'none' }], { duration: PRICE_SWAP_MS, easing: EASE_OUT_EXPO });
+  };
+
   const applyBilling = (billing: Billing): void => {
-    document.querySelectorAll<HTMLElement>('[data-billing]').forEach((option) => {
+    toggle?.querySelectorAll<HTMLElement>('[data-billing]').forEach((option) => {
       option.setAttribute('aria-checked', String(option.dataset.billing === billing));
     });
+    placeIndicator(false);
     const attr = billing === 'monthly' ? 'priceMonthly' : 'priceAnnual';
     document.querySelectorAll<HTMLElement>('[data-price-monthly]').forEach((el) => {
-      el.textContent = el.dataset[attr] ?? el.textContent;
+      const text = el.dataset[attr];
+      if (text !== undefined) swapText(el, text);
     });
   };
 
-  document.querySelector('[data-billing-toggle]')?.addEventListener('click', (event) => {
-    const option = (event.target as HTMLElement).closest<HTMLElement>('[data-billing]');
-    if (option?.dataset.billing === 'monthly' || option?.dataset.billing === 'annual') {
-      applyBilling(option.dataset.billing);
-    }
-  });
+  if (toggle && indicator) {
+    toggle.classList.add('has-indicator');
+    placeIndicator(true);
+    new ResizeObserver(() => placeIndicator(true)).observe(toggle);
+
+    toggle.addEventListener('click', (event) => {
+      const option = (event.target as HTMLElement).closest<HTMLElement>('[data-billing]');
+      const billing = option?.dataset.billing;
+      if (billing === 'monthly' || billing === 'annual') applyBilling(billing);
+    });
+  }
 </script>

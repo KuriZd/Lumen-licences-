@@ -1,0 +1,224 @@
+/*
+ * Lenguaje de movimiento de la landing.
+ *
+ * Tesis: la página cuenta "activación en minutos".
+ * - Momento protagonista: entrada del hero + la tarjeta de licencia "activándose".
+ * - Relación: el flujo de activación de Beneficios se completa paso a paso.
+ * - Continuidad: FAQ, selector de facturación y menú móvil.
+ * - Feedback: presión de botones y flecha de los CTA.
+ *
+ * El estado por defecto siempre es visible: si el CSS de animación o el JS fallan,
+ * el contenido se ve completo.
+ */
+
+@theme {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  /* Permite animar hacia/desde `auto` (FAQ). Navegadores sin soporte: cambio instantáneo. */
+  interpolate-size: allow-keywords;
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(10px);
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-chip {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@keyframes motion-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes motion-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgb(212 255 90 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 9px rgb(212 255 90 / 0);
+  }
+}
+
+/* ---------- Hero: entrada (focal) ---------- */
+
+/* Uso: class="enter" style="--delay: 120ms" */
+.enter {
+  animation: motion-rise 800ms var(--ease-out-expo) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.enter-glow {
+  animation: motion-fade 1600ms ease-out both;
+}
+
+.enter-chip {
+  animation: motion-chip 500ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--chip-base, 900ms) + var(--i, 0) * 35ms);
+}
+
+.enter-fill {
+  transform-origin: left;
+  animation: motion-fill 1100ms var(--ease-out-expo) both;
+  animation-delay: var(--delay, 1000ms);
+}
+
+.enter-ping {
+  animation: motion-ping 900ms ease-out 2;
+  animation-delay: var(--delay, 1100ms);
+}
+
+/* ---------- Beneficios: flujo de activación ---------- */
+/* El JS arma el flujo (`is-armed`) solo si hay movimiento permitido y luego lo reproduce. */
+
+.flow-step {
+  transition:
+    opacity 400ms var(--ease-out-expo),
+    border-color 400ms var(--ease-out-expo),
+    background-color 400ms var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 450ms);
+}
+
+.flow-mark {
+  transition:
+    transform 450ms var(--ease-out-expo),
+    opacity 300ms var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 450ms + 120ms);
+}
+
+.flow-connector {
+  transition: transform 400ms var(--ease-out-expo);
+  transition-delay: calc(var(--i, 0) * 450ms + 250ms);
+  transform-origin: top;
+}
+
+@media (width >= 64rem) {
+  .flow-connector {
+    transform-origin: left;
+  }
+}
+
+[data-flow].is-armed:not(.is-playing) .flow-step {
+  opacity: 0.4;
+  transition-delay: 0ms;
+}
+
+[data-flow].is-armed:not(.is-playing) .flow-mark {
+  opacity: 0;
+  transform: scale(0.4);
+  transition-delay: 0ms;
+}
+
+[data-flow].is-armed:not(.is-playing) .flow-connector {
+  transform: scaleY(0);
+  transition-delay: 0ms;
+}
+
+@media (width >= 64rem) {
+  [data-flow].is-armed:not(.is-playing) .flow-connector {
+    transform: scaleX(0);
+  }
+}
+
+/* ---------- FAQ: apertura con altura animada ---------- */
+
+.faq-item::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 320ms var(--ease-out-expo),
+    content-visibility 320ms allow-discrete;
+}
+
+.faq-item[open]::details-content {
+  block-size: auto;
+}
+
+.faq-toggle {
+  transition:
+    background-color 200ms var(--ease-out-expo),
+    color 200ms var(--ease-out-expo);
+}
+
+/* El "+" se vuelve "−": la línea vertical se colapsa. */
+.faq-toggle svg path:nth-child(2) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 280ms var(--ease-out-expo);
+}
+
+.faq-item[open] .faq-toggle svg path:nth-child(2) {
+  transform: scaleY(0);
+}
+
+/* ---------- Feedback de botones ---------- */
+
+.btn {
+  transition:
+    background-color 150ms var(--ease-out-expo),
+    transform 120ms var(--ease-out-expo);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-arrow {
+  transition: transform 220ms var(--ease-out-expo);
+}
+
+.btn:hover .btn-arrow,
+.link-arrow:hover .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* ---------- Movimiento reducido ---------- */
+/* Sin desplazamientos ni blur; se conservan fundidos breves y cambios de estado. */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Todo entra a la vez: con movimiento reducido nadie espera una coreografía. */
+  .enter,
+  .enter-chip {
+    animation-name: motion-fade;
+    animation-duration: 300ms;
+    animation-delay: 0ms;
+  }
+
+  .enter-fill,
+  .enter-ping {
+    animation: none;
+  }
+
+  .faq-item::details-content,
+  .faq-toggle svg path:nth-child(2),
+  .btn,
+  .btn-arrow {
+    transition-property: opacity, background-color, color;
+  }
+
+  .faq-item[open] .faq-toggle svg path:nth-child(2) {
+    opacity: 0;
+  }
+
+  .btn:active,
+  .btn:hover .btn-arrow,
+  .link-arrow:hover .btn-arrow {
+    transform: none;
+  }
+}

@@ -44,7 +44,7 @@ const sizeClass = SIZES[size][variant];
   href={href}
   data-umami-event={event}
   class:list={[
-    'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors',
+    'btn inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap',
     VARIANTS[variant],
     sizeClass,
     isFullWidth && 'w-full',
@@ -52,5 +52,5 @@ const sizeClass = SIZES[size][variant];
   ]}
 >
   <slot />
-  {hasArrow && <Icon name="arrow-right" size={16} />}
+  {hasArrow && <Icon name="arrow-right" size={16} class="btn-arrow" />}
 </a>

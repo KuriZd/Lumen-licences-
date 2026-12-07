@@ -77,16 +77,46 @@ import { COMING_SOON_PATH } from '../../config/site';
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const menu = document.getElementById('mobile-menu');
 
+  /** Entrada 240ms, salida 150ms: salir siempre es más rápido que entrar. */
+  const MENU_ENTER_MS = 240;
+  const MENU_EXIT_MS = 150;
+  const EASE_OUT_EXPO = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+  let isMenuOpen = false;
+  let menuAnimation: Animation | null = null;
+
+  const menuFrames = (): Keyframe[] => {
+    const allowsMotion = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return allowsMotion
+      ? [
+          { opacity: 0, transform: 'translateY(-8px) scale(0.98)' },
+          { opacity: 1, transform: 'none' },
+        ]
+      : [{ opacity: 0 }, { opacity: 1 }];
+  };
+
   const setOpen = (isOpen: boolean): void => {
-    if (!toggle || !menu) return;
-    menu.hidden = !isOpen;
+    if (!toggle || !menu || isOpen === isMenuOpen) return;
+    isMenuOpen = isOpen;
     toggle.setAttribute('aria-expanded', String(isOpen));
     toggle.setAttribute('aria-label', isOpen ? 'Cerrar menú' : 'Abrir menú');
     toggle.querySelector('.menu-icon-open')?.classList.toggle('hidden', isOpen);
     toggle.querySelector('.menu-icon-close')?.classList.toggle('hidden', !isOpen);
+
+    // Una animación en curso se reemplaza: abrir/cerrar rápido no deja el menú a medias.
+    menuAnimation?.cancel();
+    if (isOpen) {
+      menu.hidden = false;
+      menuAnimation = menu.animate(menuFrames(), { duration: MENU_ENTER_MS, easing: EASE_OUT_EXPO });
+      return;
+    }
+    menuAnimation = menu.animate([...menuFrames()].reverse(), { duration: MENU_EXIT_MS, easing: 'ease-in' });
+    menuAnimation.onfinish = () => {
+      if (!isMenuOpen) menu.hidden = true;
+    };
   };
 
-  toggle?.addEventListener('click', () => setOpen(menu?.hidden ?? false));
+  toggle?.addEventListener('click', () => setOpen(!isMenuOpen));
   menu?.addEventListener('click', (event) => {
     if ((event.target as HTMLElement).closest('a')) setOpen(false);
   });
