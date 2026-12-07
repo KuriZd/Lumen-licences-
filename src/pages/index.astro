@@ -11,6 +11,7 @@ import Footer from '../components/sections/Footer.astro';
 ---
 
 <Base title="Lumen Licencias · Licencias de Adobe con factura y pago en pesos">
+  <div class="scroll-progress" aria-hidden="true"></div>
   <Nav />
   <main>
     <Hero />
@@ -22,3 +23,20 @@ import Footer from '../components/sections/Footer.astro';
   </main>
   <Footer />
 </Base>
+
+<script>
+  if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { rootMargin: '0px 0px 48px' });
+
+    for (const element of document.querySelectorAll('[data-reveal], [data-reveal-group] > *')) {
+      if (element.getBoundingClientRect().top >= window.innerHeight) observer.observe(element);
+    }
+  }
+</script>

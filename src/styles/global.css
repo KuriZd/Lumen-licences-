@@ -15,6 +15,8 @@
   --color-on-accent: #0b0b10;
   --color-lime: #d4ff5a;
   --color-border: #ffffff;
+  /* No existe en el Figma: errores de formulario (contraste AA sobre surface). */
+  --color-danger: #ff8a8a;
 
   /* TODO: confirmar familias contra el Figma (ver TODO.md) */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -25,7 +27,13 @@
 
 @layer base {
   html {
+    overflow-x: clip;
     scroll-behavior: smooth;
+    scroll-padding-block-start: 88px;
+
+    @media (width >= 48rem) {
+      scroll-padding-block-start: 112px;
+    }
     color-scheme: dark;
   }
   body {

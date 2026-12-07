@@ -6,7 +6,7 @@ import { FAQ } from '../../data/faq';
 import { COMING_SOON_PATH } from '../../config/site';
 ---
 
-<section id="faq" class="page-x scroll-mt-28 py-20 md:py-[120px]">
+<section id="faq" class="page-x py-20 md:py-[120px]">
   <div class="mx-auto flex max-w-page flex-col gap-10 lg:flex-row lg:gap-20">
     <div class="lg:w-[360px] lg:shrink-0 xl:w-[400px]">
       <SectionHeader eyebrow="Preguntas frecuentes" title="Resolvemos" titleAccent="tus dudas." align="left" size="md" />
@@ -18,7 +18,7 @@ import { COMING_SOON_PATH } from '../../config/site';
       </Button>
     </div>
 
-    <div class="flex flex-1 flex-col gap-3">
+    <div data-reveal-group class="flex flex-1 flex-col gap-3">
       {
         FAQ.map((item, index) => (
           <details name="faq" open={index === 0} class="faq-item group card rounded-2xl px-5 py-5 md:px-[29px] md:py-[25px]">

@@ -13,6 +13,23 @@
 
 @theme {
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  /*
+   * Resortes muestreados como linear() (masa 1). Duraciones = tiempo de asentamiento.
+   * snappy: rigidez 420, amortiguación 32 → 405ms, 2% de rebote (píldora, ícono de menú, botones).
+   * soft:   rigidez 220, amortiguación 28 → 500ms, sin rebote (entrada y compactación de la nav).
+   */
+  --ease-spring-snappy: linear(0, 0.0137, 0.0499, 0.1023, 0.1659, 0.2362, 0.3098, 0.384, 0.4568, 0.5266, 0.5922, 0.653, 0.7084, 0.7584, 0.8028, 0.8419, 0.8759, 0.905, 0.9298, 0.9505, 0.9676, 0.9816, 0.9927, 1.0013, 1.0079, 1.0127, 1.0161, 1.0182, 1.0194, 1.0197, 1.0195, 1.0188, 1.0178, 1.0166, 1.0152, 1.0137, 1.0123, 1.0108, 1.0094, 1.0081, 1.0069, 1.0058, 1.0048, 1.004, 1.0032, 1.0025, 1.0019, 1.0014, 1);
+  --ease-spring-soft: linear(0, 0.0108, 0.0391, 0.08, 0.1294, 0.1843, 0.242, 0.3008, 0.359, 0.4158, 0.4702, 0.5217, 0.5701, 0.6151, 0.6566, 0.6948, 0.7295, 0.7611, 0.7896, 0.8152, 0.8382, 0.8586, 0.8769, 0.893, 0.9073, 0.9199, 0.9309, 0.9406, 0.9491, 0.9564, 0.9628, 0.9684, 0.9732, 0.9773, 0.9809, 0.984, 0.9866, 0.9888, 0.9907, 0.9923, 0.9937, 0.9948, 0.9958, 0.9966, 0.9973, 0.9978, 0.9983, 0.9987, 1);
+  --duration-spring-snappy: 405ms;
+  --duration-spring-soft: 500ms;
+}
+
+/* Navegadores sin linear(): ease-out equivalente sin rebote. */
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring-snappy: cubic-bezier(0.2, 0.9, 0.3, 1.02);
+    --ease-spring-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
 
 :root {
@@ -23,8 +40,7 @@
 @keyframes motion-rise {
   from {
     opacity: 0;
-    transform: translateY(24px);
-    filter: blur(10px);
+    transform: translateY(18px);
   }
 }
 
@@ -82,6 +98,59 @@
 .enter-ping {
   animation: motion-ping 900ms ease-out 2;
   animation-delay: var(--delay, 1100ms);
+}
+
+/* Entradas breves que acompañan el desplazamiento entre secciones. */
+@keyframes section-reveal {
+  from {
+    opacity: 0.65;
+    translate: 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-revealed {
+    animation: section-reveal 580ms var(--ease-out-expo) var(--reveal-delay, 0ms) backwards;
+  }
+
+  .is-revealed:focus-within {
+    animation-delay: 0ms;
+    animation-duration: 0ms;
+  }
+
+  [data-reveal-group] > :nth-child(2) {
+    --reveal-delay: 55ms;
+  }
+
+  [data-reveal-group] > :nth-child(3) {
+    --reveal-delay: 110ms;
+  }
+}
+
+.scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll(root block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      display: block;
+      position: fixed;
+      z-index: 50;
+      inset: 0 0 auto;
+      block-size: 2px;
+      pointer-events: none;
+      background: linear-gradient(90deg, var(--color-accent), var(--color-accent-soft));
+      transform-origin: left;
+      animation: scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@keyframes scroll-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 /* ---------- Beneficios: flujo de activación ---------- */
@@ -167,25 +236,94 @@
   transform: scaleY(0);
 }
 
+/* ---------- Interacción de tarjetas ---------- */
+
+.card-motion {
+  transition: border-color 240ms ease-out, box-shadow 240ms ease-out;
+}
+
+.card-motion:has(:focus-visible) {
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-motion:hover {
+    border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+    box-shadow: 0 12px 26px rgb(0 0 0 / 0.28);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card-motion {
+    transition:
+      transform 280ms var(--ease-out-expo),
+      border-color 240ms ease-out,
+      box-shadow 240ms ease-out;
+  }
+
+  .card-motion:hover {
+    transform: translateY(-4px);
+  }
+
+  .card-motion-icon {
+    transition: transform 280ms var(--ease-out-expo);
+  }
+
+  .card-motion:hover .card-motion-icon {
+    transform: translateY(-2px) scale(1.06);
+  }
+}
+
 /* ---------- Feedback de botones ---------- */
 
+/* Soltar regresa con resorte; presionar responde de inmediato (100ms). */
 .btn {
   transition:
     background-color 150ms var(--ease-out-expo),
-    transform 120ms var(--ease-out-expo);
+    transform var(--duration-spring-snappy) var(--ease-spring-snappy);
 }
 
 .btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
+  transition-duration: 150ms, 100ms;
+  transition-timing-function: var(--ease-out-expo), ease-out;
 }
 
 .btn-arrow {
-  transition: transform 220ms var(--ease-out-expo);
+  transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
 }
 
 .btn:hover .btn-arrow,
+.btn:focus-visible .btn-arrow,
 .link-arrow:hover .btn-arrow {
   transform: translateX(3px);
+}
+
+/*
+ * Destello: una sola pasada al entrar el cursor (no en bucle). Al salir vuelve a su
+ * origen sin transición, listo para la siguiente entrada.
+ */
+.btn-shine {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.42) 50%, transparent 62%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .btn-shine:hover::after {
+    transform: translateX(110%);
+    transition: transform 750ms var(--ease-out-expo);
+  }
 }
 
 /* ---------- Movimiento reducido ---------- */
@@ -218,7 +356,12 @@
 
   .btn:active,
   .btn:hover .btn-arrow,
+  .btn:focus-visible .btn-arrow,
   .link-arrow:hover .btn-arrow {
     transform: none;
+  }
+
+  .btn-shine::after {
+    display: none;
   }
 }

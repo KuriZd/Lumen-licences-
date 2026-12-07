@@ -27,7 +27,7 @@ const TITLE_SIZES = {
 } as const;
 ---
 
-<header class:list={[isCentered && 'mx-auto text-center', className]}>
+<header data-reveal class:list={[isCentered && 'mx-auto text-center', className]}>
   <p class="text-xs font-semibold tracking-[0.14em] text-accent-soft uppercase md:text-[13px]">{eyebrow}</p>
   <h2 class:list={['mt-4 leading-[1.15] font-semibold tracking-tight md:mt-[18px]', TITLE_SIZES[size]]}>
     {title}<br /><span class="heading-accent">{titleAccent}</span>
