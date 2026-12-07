@@ -1,0 +1,121 @@
+---
+import Icon from './Icon.astro';
+---
+
+<!-- Centinela: mientras esté en vista (primer 120% del viewport), el botón queda oculto. -->
+<span class="pointer-events-none absolute inset-x-0 top-0 h-[120vh]" aria-hidden="true" data-top-sentinel></span>
+
+<button
+  type="button"
+  class="back-to-top fixed right-5 bottom-5 z-40 grid size-12 place-items-center rounded-full text-text md:right-8 md:bottom-8"
+  aria-label="Volver al inicio"
+  data-umami-event="volver-al-inicio"
+  data-back-to-top
+  inert
+>
+  <span class="back-to-top-arrow grid place-items-center" data-back-to-top-arrow>
+    <Icon name="arrow-up" size={18} />
+  </span>
+</button>
+
+<style>
+  /* Mismo cristal que la nav: un solo material para los elementos flotantes. */
+  .back-to-top {
+    background-color: color-mix(in srgb, var(--color-surface) 72%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid color-mix(in srgb, var(--color-border) 10%, transparent);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--color-border) 8%, transparent),
+      0 12px 32px -12px rgb(0 0 0 / 0.6);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+    /* Ocultarse es más rápido que aparecer. */
+    transition:
+      opacity 160ms ease-in,
+      transform 160ms ease-in,
+      background-color 200ms var(--ease-out-expo),
+      border-color 200ms var(--ease-out-expo);
+  }
+
+  .back-to-top[data-visible] {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 250ms var(--ease-out-expo),
+      transform var(--duration-spring-snappy) var(--ease-spring-snappy),
+      background-color 200ms var(--ease-out-expo),
+      border-color 200ms var(--ease-out-expo);
+  }
+
+  .back-to-top-arrow {
+    transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  @media (hover: hover) {
+    .back-to-top:hover {
+      background-color: color-mix(in srgb, var(--color-surface-2) 90%, transparent);
+      border-color: color-mix(in srgb, var(--color-accent-soft) 35%, transparent);
+    }
+
+    .back-to-top:hover .back-to-top-arrow {
+      transform: translateY(-2px);
+    }
+  }
+
+  .back-to-top[data-visible]:active {
+    transform: scale(0.94);
+    transition-duration: 250ms, 100ms, 200ms, 200ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-to-top,
+    .back-to-top[data-visible],
+    .back-to-top[data-visible]:active,
+    .back-to-top:hover .back-to-top-arrow {
+      transform: none;
+    }
+
+    .back-to-top-arrow {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  /** Despegue: la flecha sale por arriba y vuelve a entrar desde abajo mientras la página sube. */
+  const LIFTOFF_MS = 520;
+  // Línea de tiempo lineal; cada tramo lleva su curva: sale acelerando, reaparece abajo y frena.
+  const LIFTOFF_FRAMES: Keyframe[] = [
+    { transform: 'translateY(0)', opacity: 1, offset: 0, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' },
+    { transform: 'translateY(-22px)', opacity: 0, offset: 0.4, easing: 'step-end' },
+    { transform: 'translateY(18px)', opacity: 0, offset: 0.41, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+    { transform: 'translateY(0)', opacity: 1, offset: 1 },
+  ];
+
+  const button = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+  const arrow = button?.querySelector<HTMLElement>('[data-back-to-top-arrow]');
+  const sentinel = document.querySelector<HTMLElement>('[data-top-sentinel]');
+
+  if (button && arrow && sentinel) {
+    const setVisible = (isVisible: boolean): void => {
+      button.toggleAttribute('data-visible', isVisible);
+      // Oculto = fuera del orden de tabulación y del árbol de accesibilidad.
+      button.inert = !isVisible;
+    };
+
+    new IntersectionObserver(([entry]) => setVisible(!entry.isIntersecting)).observe(sentinel);
+
+    let liftoff: Animation | null = null;
+    button.addEventListener('click', () => {
+      const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!isReduced) {
+        liftoff?.cancel();
+        liftoff = arrow.animate(LIFTOFF_FRAMES, { duration: LIFTOFF_MS });
+      }
+      window.scrollTo({ top: 0, behavior: isReduced ? 'auto' : 'smooth' });
+      // Teclado: el siguiente Tab sigue desde el inicio de la página, no desde el pie.
+      document.querySelector<HTMLElement>('[data-nav] a')?.focus({ preventScroll: true });
+    });
+  }
+</script>

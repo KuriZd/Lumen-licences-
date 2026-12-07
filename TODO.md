@@ -27,6 +27,7 @@ Todos apuntan temporalmente a `/proximamente` (`COMING_SOON_PATH` en `src/config
 - [ ] Comparación pixel a pixel por sección contra el Figma (se cortó por el límite de llamadas MCP del plan Starter de Figma)
 - [x] Animaciones (`src/styles/motion.css`): entrada del hero + activación de la tarjeta, flujo de Beneficios, FAQ, selector de facturación, menú móvil y feedback de botones; con `prefers-reduced-motion`
 - [x] Navbar flotante (`Nav.astro` + `src/scripts/nav.ts`): cristal, píldora de sección activa, compactación al scroll, luz de borde, menú móvil con resorte (tokens `--ease-spring-*` en `motion.css`)
+- [x] Botón "Volver al inicio" (`src/components/ui/BackToTop.astro`): aparece tras 120% del viewport, despegue de la flecha al hacer clic, evento `volver-al-inicio`
 - [ ] Imagen Open Graph y favicon de marca
 
 ## Cuentas (solo interfaz, sin backend)
