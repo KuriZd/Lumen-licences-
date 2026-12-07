@@ -299,6 +299,22 @@
   transform: translateX(3px);
 }
 
+/* Flecha de regreso: retrocede al pasar el cursor y se adelanta un poco más al presionar. */
+.btn-arrow-back {
+  transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+}
+
+.link-arrow:hover .btn-arrow-back,
+.link-arrow:focus-visible .btn-arrow-back {
+  transform: translateX(-3px);
+}
+
+.link-arrow:active .btn-arrow-back {
+  transform: translateX(-6px);
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
+}
+
 /*
  * Destello: una sola pasada al entrar el cursor (no en bucle). Al salir vuelve a su
  * origen sin transición, listo para la siguiente entrada.
@@ -357,7 +373,10 @@
   .btn:active,
   .btn:hover .btn-arrow,
   .btn:focus-visible .btn-arrow,
-  .link-arrow:hover .btn-arrow {
+  .link-arrow:hover .btn-arrow,
+  .link-arrow:hover .btn-arrow-back,
+  .link-arrow:focus-visible .btn-arrow-back,
+  .link-arrow:active .btn-arrow-back {
     transform: none;
   }
 
