@@ -20,11 +20,12 @@ Todos apuntan temporalmente a `/proximamente` (`COMING_SOON_PATH` en `src/config
 - [ ] Footer: Nosotros, Contacto, Distribuidores, Facturación, Términos, Privacidad
 
 ## Diseño
-- [ ] Versión mobile / tablet (en diseño en Figma; hoy el layout es solo desktop 1440)
+- [x] Versión mobile / tablet: propuesta implementada sin Figma (breakpoints `md` 768, `lg` 1024, `xl` 1280; desktop del Figma a partir de 1280)
+- [ ] Validar la versión mobile contra el diseño de Figma cuando esté listo
 - [ ] Logos oficiales de las apps de Adobe en `AppChip` (hoy cuadros de color) → `src/data/apps.ts`
 - [ ] Confirmar tipografías contra el Figma (se usó Geist + Instrument Serif itálica)
 - [ ] Comparación pixel a pixel por sección contra el Figma (se cortó por el límite de llamadas MCP del plan Starter de Figma)
-- [ ] Animaciones de aparición al hacer scroll (respetando `prefers-reduced-motion`)
+- [x] Animaciones (`src/styles/motion.css`): entrada del hero + activación de la tarjeta, flujo de Beneficios, FAQ, selector de facturación, menú móvil y feedback de botones; con `prefers-reduced-motion`
 - [ ] Imagen Open Graph y favicon de marca
 
 ## Analítica (Umami Cloud, gratis)
