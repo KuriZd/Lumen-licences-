@@ -1,0 +1,59 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "tailwindcss";
+
+/* Tokens tomados de las variables del Figma "Landing — Licencias Adobe" */
+@theme {
+  --color-bg: #09090b;
+  --color-surface: #121217;
+  --color-surface-2: #1a1a21;
+  --color-text: #f5f5f7;
+  --color-muted: #a1a1aa;
+  --color-accent: #8b7bff;
+  --color-accent-soft: #c4bbff;
+  --color-on-accent: #0b0b10;
+  --color-lime: #d4ff5a;
+  --color-border: #ffffff;
+
+  /* TODO: confirmar familias contra el Figma (ver TODO.md) */
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --container-page: 1200px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+  body {
+    @apply overflow-x-clip bg-bg font-sans text-text antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
+@layer components {
+  /* Segunda línea de los titulares: serif itálica lavanda */
+  .heading-accent {
+    @apply font-serif font-normal italic text-accent-soft tracking-normal;
+  }
+  /* Margen lateral de página: 20 → 40 → 120px (desktop del Figma) */
+  .page-x {
+    @apply px-5 md:px-10 xl:px-[120px];
+  }
+  .card {
+    @apply rounded-3xl border border-border/8 bg-surface;
+  }
+  .glow {
+    @apply pointer-events-none absolute rounded-full blur-[120px];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

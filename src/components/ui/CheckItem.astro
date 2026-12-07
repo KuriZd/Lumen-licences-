@@ -1,0 +1,10 @@
+---
+import Icon from './Icon.astro';
+---
+
+<li class="flex items-center gap-3 text-[15px] text-muted">
+  <span class="grid size-[22px] place-items-center rounded-full bg-accent text-on-accent">
+    <Icon name="check" size={12} strokeWidth={3} />
+  </span>
+  <slot />
+</li>

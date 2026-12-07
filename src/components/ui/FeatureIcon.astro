@@ -1,0 +1,18 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+  name: IconName;
+  isInverted?: boolean;
+}
+const { name, isInverted = false } = Astro.props;
+---
+
+<span
+  class:list={[
+    'grid size-12 place-items-center rounded-xl',
+    isInverted ? 'bg-on-accent/12 text-on-accent' : 'bg-accent/15 text-accent-soft',
+  ]}
+>
+  <Icon name={name} size={22} />
+</span>

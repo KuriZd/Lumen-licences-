@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href: string;
+  variant?: 'primary' | 'ghost';
+  /** `sm` se usa en la nav móvil; crece a `md` desde 768px. */
+  size?: 'md' | 'sm';
+  hasArrow?: boolean;
+  isFullWidth?: boolean;
+  /** Nombre del evento en Umami (data-umami-event). */
+  event?: string;
+  class?: string;
+}
+
+const {
+  href,
+  variant = 'primary',
+  size = 'md',
+  hasArrow = false,
+  isFullWidth = false,
+  event,
+  class: className,
+} = Astro.props;
+
+const VARIANTS = {
+  primary: 'bg-accent text-on-accent hover:bg-accent-soft',
+  ghost: 'border border-border/15 bg-border/5 text-text hover:bg-border/10',
+} as const;
+
+// Clases literales: Tailwind no detecta clases armadas con plantillas.
+const SIZES = {
+  md: { primary: 'h-12 px-6 text-[15px]', ghost: 'h-[50px] px-6 text-[15px]' },
+  sm: {
+    primary: 'h-10 px-4 text-sm md:h-12 md:px-6 md:text-[15px]',
+    ghost: 'h-10 px-4 text-sm md:h-[50px] md:px-6 md:text-[15px]',
+  },
+} as const;
+
+const sizeClass = SIZES[size][variant];
+---
+
+<a
+  href={href}
+  data-umami-event={event}
+  class:list={[
+    'inline-flex items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors',
+    VARIANTS[variant],
+    sizeClass,
+    isFullWidth && 'w-full',
+    className,
+  ]}
+>
+  <slot />
+  {hasArrow && <Icon name="arrow-right" size={16} />}
+</a>

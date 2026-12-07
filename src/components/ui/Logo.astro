@@ -1,0 +1,18 @@
+---
+import { HOME_PATH } from '../../config/site';
+
+interface Props {
+  href?: string;
+  /** Oculta "licencias" en pantallas angostas (nav móvil). */
+  isCompact?: boolean;
+}
+const { href = HOME_PATH, isCompact = false } = Astro.props;
+---
+
+<a href={href} class="inline-flex items-center gap-2.5" aria-label="Lumen Licencias, inicio">
+  <span class="grid size-[30px] place-items-center rounded-lg bg-accent" aria-hidden="true">
+    <span class="size-2.5 rounded-full bg-on-accent"></span>
+  </span>
+  <span class="text-xl font-bold tracking-tight">Lumen</span>
+  <span class:list={['text-[15px] text-muted', isCompact && 'max-sm:hidden']}>licencias</span>
+</a>

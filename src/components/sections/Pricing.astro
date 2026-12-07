@@ -1,0 +1,88 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import Badge from '../ui/Badge.astro';
+import Icon from '../ui/Icon.astro';
+import PlanCard from './PlanCard.astro';
+import { PLANS, ANNUAL_SAVINGS_PERCENT, ACROBAT_PRICE, formatPrice } from '../../data/plans';
+import { COMING_SOON_PATH } from '../../config/site';
+
+const savingsLabel = `Ahorra ${ANNUAL_SAVINGS_PERCENT ?? '[X]'}%`;
+---
+
+<section id="planes" class="page-x scroll-mt-28 border-t border-border/8 py-20 md:py-[120px]">
+  <SectionHeader
+    eyebrow="Planes y precios"
+    title="Elige tu plan,"
+    titleAccent="empieza hoy mismo."
+    class="max-w-[820px]"
+  />
+
+  <div
+    role="radiogroup"
+    aria-label="Periodo de facturación"
+    class="mx-auto mt-[18px] flex w-fit items-center gap-1 rounded-full border border-border/8 bg-surface p-1.5"
+    data-billing-toggle
+  >
+    <button
+      type="button"
+      role="radio"
+      aria-checked="false"
+      data-billing="monthly"
+      class="billing-option h-[37px] rounded-full px-5 text-sm font-medium text-muted transition-colors"
+    >
+      Mensual
+    </button>
+    <button
+      type="button"
+      role="radio"
+      aria-checked="true"
+      data-billing="annual"
+      class="billing-option flex h-[41px] items-center gap-2 rounded-full px-5 pr-2.5 text-sm font-medium text-muted transition-colors"
+    >
+      Anual <Badge>{savingsLabel}</Badge>
+    </button>
+  </div>
+
+  <div class="mx-auto mt-10 grid max-w-[480px] gap-4 md:mt-12 md:gap-5 xl:max-w-page xl:grid-cols-3 xl:items-end">
+    {PLANS.map((plan) => <PlanCard plan={plan} />)}
+  </div>
+
+  <p class="mt-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-sm text-muted md:mt-12 md:text-[15px]">
+    ¿Solo necesitas PDF? Acrobat Pro desde {formatPrice(ACROBAT_PRICE)} MXN/mes
+    <a
+      href={COMING_SOON_PATH}
+      data-umami-event="precios-ver-acrobat"
+      class="inline-flex items-center gap-2 font-semibold text-accent-soft hover:underline"
+    >
+      Ver Acrobat <Icon name="arrow-right" size={16} />
+    </a>
+  </p>
+</section>
+
+<style>
+  .billing-option[aria-checked='true'] {
+    background-color: color-mix(in srgb, var(--color-border) 10%, transparent);
+    color: var(--color-text);
+  }
+</style>
+
+<script>
+  type Billing = 'monthly' | 'annual';
+
+  const applyBilling = (billing: Billing): void => {
+    document.querySelectorAll<HTMLElement>('[data-billing]').forEach((option) => {
+      option.setAttribute('aria-checked', String(option.dataset.billing === billing));
+    });
+    const attr = billing === 'monthly' ? 'priceMonthly' : 'priceAnnual';
+    document.querySelectorAll<HTMLElement>('[data-price-monthly]').forEach((el) => {
+      el.textContent = el.dataset[attr] ?? el.textContent;
+    });
+  };
+
+  document.querySelector('[data-billing-toggle]')?.addEventListener('click', (event) => {
+    const option = (event.target as HTMLElement).closest<HTMLElement>('[data-billing]');
+    if (option?.dataset.billing === 'monthly' || option?.dataset.billing === 'annual') {
+      applyBilling(option.dataset.billing);
+    }
+  });
+</script>

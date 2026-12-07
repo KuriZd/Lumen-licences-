@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/ui/Logo.astro';
+import Badge from '../components/ui/Badge.astro';
+import Button from '../components/ui/Button.astro';
+import { HOME_PATH } from '../config/site';
+---
+
+<Base title="Muy pronto · Lumen Licencias" isNoIndex>
+  <main class="relative grid min-h-screen place-items-center overflow-hidden px-6">
+    <div class="glow -top-[260px] left-1/2 h-[420px] w-[640px] -translate-x-1/2 bg-accent/35 md:h-[560px] md:w-[1000px]" aria-hidden="true">
+    </div>
+    <div class="relative flex max-w-[640px] flex-col items-center text-center">
+      <Logo />
+      <Badge class="mt-12">Próximamente</Badge>
+      <h1 class="mt-6 text-[44px] leading-[1.1] md:text-[64px] font-semibold tracking-[-0.04em]">
+        Estamos trabajando<br /><span class="heading-accent">en ello.</span>
+      </h1>
+      <p class="mt-6 text-base leading-[1.6] text-muted md:text-lg">
+        Esta sección todavía no está lista. Muy pronto podrás comprar, activar y administrar tus licencias desde
+        aquí.
+      </p>
+      <Button href={HOME_PATH} class="mt-8" event="proximamente-volver">Volver al inicio</Button>
+    </div>
+  </main>
+</Base>

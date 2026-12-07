@@ -1,0 +1,61 @@
+---
+import Button from '../ui/Button.astro';
+import Badge from '../ui/Badge.astro';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import LicenseShowcase from './LicenseShowcase.astro';
+import { COMING_SOON_PATH } from '../../config/site';
+
+const TRUST_ITEMS: readonly { icon: IconName; label: string }[] = [
+  { icon: 'credit-card', label: 'Tarjeta, SPEI u OXXO' },
+  { icon: 'file-text', label: 'Factura CFDI' },
+  { icon: 'message', label: 'Soporte en español' },
+];
+---
+
+<section class="page-x relative pt-[120px] pb-16 md:pt-[160px] md:pb-24 xl:pt-[198px]">
+  <div
+    class="glow -top-[260px] left-1/2 h-[420px] w-[640px] -translate-x-1/2 bg-accent/35 md:h-[560px] md:w-[1000px]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="glow top-[120px] left-[68%] hidden h-[300px] w-[420px] bg-lime/10 lg:block" aria-hidden="true"></div>
+
+  <div class="relative mx-auto flex max-w-page flex-col items-center pb-12 text-center md:pb-16">
+    <p
+      class="inline-flex items-center gap-2 rounded-full border border-border/10 bg-surface/70 py-[5px] pr-3.5 pl-[5px] text-xs text-muted md:gap-2.5 md:py-[7px] md:pr-[17px] md:pl-[7px] md:text-sm"
+    >
+      <Badge>Nuevo</Badge>
+      <span>Creative Cloud Pro ya disponible<span class="max-sm:hidden"> · Activación en minutos</span></span>
+    </p>
+
+    <h1
+      class="mt-6 text-[44px] leading-[1.05] font-semibold tracking-[-0.04em] text-balance sm:text-[56px] md:mt-7 md:text-[64px] lg:text-[80px] xl:text-[96px]"
+    >
+      Todo el poder creativo<br class="max-md:hidden" />
+      de Adobe, <span class="heading-accent">a un clic.</span>
+    </h1>
+
+    <p class="mt-5 max-w-[680px] text-base leading-[1.65] text-muted md:mt-7 md:text-lg">
+      Compra tu licencia de Creative Cloud, Acrobat Pro o una sola app con pago en pesos, factura y
+      activación inmediata. Sin intermediarios raros, sin letras chiquitas.
+    </p>
+
+    <div class="mt-7 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-3.5">
+      <Button href="#planes" hasArrow event="hero-ver-planes">Ver planes y precios</Button>
+      <Button href={COMING_SOON_PATH} variant="ghost" event="hero-asesor">Hablar con un asesor</Button>
+    </div>
+
+    <ul class="mt-7 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm text-muted">
+      {
+        TRUST_ITEMS.map((item) => (
+          <li class="flex items-center gap-2">
+            <Icon name={item.icon} size={16} class="text-accent-soft" />
+            {item.label}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <LicenseShowcase />
+</section>

@@ -1,0 +1,108 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import FeatureIcon from '../ui/FeatureIcon.astro';
+import Icon from '../ui/Icon.astro';
+import { COMING_SOON_PATH } from '../../config/site';
+
+const ACTIVATION_FLOW = ['Pago confirmado', 'Licencia asignada', '¡Lista para crear!'] as const;
+const LAST_STEP = ACTIVATION_FLOW.length - 1;
+
+const CARD_TITLE = 'text-xl font-semibold tracking-tight md:text-2xl';
+const CARD_TEXT = 'mt-3 leading-6 text-muted md:mt-3.5';
+---
+
+<section id="beneficios" class="page-x scroll-mt-28 py-20 md:py-[120px]">
+  <SectionHeader
+    eyebrow="Por qué Lumen"
+    title="Compra segura,"
+    titleAccent="sin letras chiquitas."
+    subtitle="Todo lo que esperas de una tienda oficial, con la cercanía de un equipo local."
+    class="max-w-[820px]"
+  />
+
+  <div class="mx-auto mt-10 flex max-w-page flex-col gap-4 md:mt-14 md:gap-5">
+    <div class="grid gap-4 md:gap-5 xl:h-[400px] xl:grid-cols-[764fr_415fr]">
+      <article class="card flex flex-col p-6 md:p-8">
+        <FeatureIcon name="zap" />
+        <h3 class:list={['mt-3.5', CARD_TITLE]}>Activación en minutos</h3>
+        <p class:list={[CARD_TEXT, 'max-w-[560px]']}>
+          Paga y recibe tu licencia asignada a tu Adobe ID casi al instante. Sin esperar envíos ni códigos por
+          paquetería.
+        </p>
+        <ol class="mt-8 flex flex-col gap-2 lg:flex-row lg:items-center lg:gap-3 xl:mt-auto" aria-label="Proceso de activación">
+          {
+            ACTIVATION_FLOW.map((label, index) => {
+              const isLast = index === LAST_STEP;
+              return (
+                <>
+                  <li
+                    class:list={[
+                      'flex h-12 items-center gap-2.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap lg:h-[54px] lg:flex-1 lg:px-[15px]',
+                      isLast ? 'border-accent/60 bg-accent/12' : 'border-border/8 bg-surface-2',
+                    ]}
+                  >
+                    <span
+                      class:list={[
+                        'grid size-6 place-items-center rounded-full text-on-accent',
+                        isLast ? 'bg-accent' : 'bg-lime',
+                      ]}
+                    >
+                      {isLast ? (
+                        <span class="size-2 rounded-full bg-on-accent" />
+                      ) : (
+                        <Icon name="check" size={13} strokeWidth={3} />
+                      )}
+                    </span>
+                    {label}
+                  </li>
+                  {!isLast && (
+                    <li
+                      class="ml-[23px] h-3 w-0.5 rounded-full bg-border/15 lg:ml-0 lg:h-0.5 lg:w-4"
+                      aria-hidden="true"
+                    />
+                  )}
+                </>
+              );
+            })
+          }
+        </ol>
+      </article>
+
+      <article class="card flex flex-col p-6 md:p-8">
+        <FeatureIcon name="shield-check" />
+        <h3 class:list={['mt-3.5', CARD_TITLE]}>Licencias 100% originales</h3>
+        <p class={CARD_TEXT}>Se activan en tu cuenta oficial. Nada de cracks, cuentas compartidas ni sorpresas.</p>
+        <p class="heading-accent mt-6 text-[72px] leading-none md:text-[96px] xl:mt-auto" aria-hidden="true">100%</p>
+      </article>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 md:gap-5 lg:h-[320px] lg:grid-cols-3">
+      <article class="card flex flex-col p-6 md:p-8">
+        <FeatureIcon name="file-text" />
+        <h3 class:list={['mt-10 lg:mt-auto', CARD_TITLE]}>Factura al instante</h3>
+        <p class={CARD_TEXT}>Recibe tu CFDI por correo en cuanto se confirma tu pago. Ideal para deducir.</p>
+      </article>
+
+      <article class="card flex flex-col p-6 md:p-8">
+        <FeatureIcon name="message" />
+        <h3 class:list={['mt-10 lg:mt-auto', CARD_TITLE]}>Soporte humano</h3>
+        <p class={CARD_TEXT}>Te ayudamos a instalar, activar o migrar por WhatsApp y chat, en español.</p>
+      </article>
+
+      <article class="flex flex-col rounded-3xl bg-accent p-6 text-on-accent md:col-span-2 md:p-8 lg:col-span-1">
+        <FeatureIcon name="users" isInverted />
+        <h3 class:list={['mt-10 lg:mt-auto', CARD_TITLE]}>Planes para equipos</h3>
+        <p class="mt-3 leading-6 text-on-accent/75 md:mt-3.5">
+          Administra asientos, reasigna licencias y centraliza la facturación de tu empresa.
+        </p>
+        <a
+          href={COMING_SOON_PATH}
+          data-umami-event="beneficios-cotizar-empresa"
+          class="mt-3.5 inline-flex items-center gap-2 text-[15px] font-semibold hover:underline"
+        >
+          Cotizar para mi empresa <Icon name="arrow-right" size={16} />
+        </a>
+      </article>
+    </div>
+  </div>
+</section>

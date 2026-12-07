@@ -1,0 +1,16 @@
+---
+import type { AdobeApp } from '../../data/apps';
+
+interface Props {
+  app: AdobeApp;
+}
+const { app } = Astro.props;
+---
+
+<li
+  class="flex h-11 items-center gap-2.5 rounded-xl border border-border/8 bg-surface-2 px-3 text-[13px] font-medium md:h-[54px] md:gap-3 md:rounded-2xl md:px-4 md:text-sm"
+>
+  <span class="size-[18px] rounded-md md:size-[22px]" style={{ backgroundColor: app.color }} aria-hidden="true"
+  ></span>
+  {app.name}
+</li>

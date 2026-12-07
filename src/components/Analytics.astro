@@ -1,0 +1,8 @@
+---
+import { UMAMI_WEBSITE_ID } from '../config/site';
+
+/** Umami Cloud: sin cookies, no requiere banner de consentimiento. */
+const UMAMI_SCRIPT_SRC = 'https://cloud.umami.is/script.js';
+---
+
+{UMAMI_WEBSITE_ID && <script is:inline defer src={UMAMI_SCRIPT_SRC} data-website-id={UMAMI_WEBSITE_ID} />}

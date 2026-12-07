@@ -1,0 +1,44 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { FAQ } from '../../data/faq';
+import { COMING_SOON_PATH } from '../../config/site';
+---
+
+<section id="faq" class="page-x scroll-mt-28 py-20 md:py-[120px]">
+  <div class="mx-auto flex max-w-page flex-col gap-10 lg:flex-row lg:gap-20">
+    <div class="lg:w-[360px] lg:shrink-0 xl:w-[400px]">
+      <SectionHeader eyebrow="Preguntas frecuentes" title="Resolvemos" titleAccent="tus dudas." align="left" size="md" />
+      <p class="mt-4 text-base leading-[26px] text-muted md:mt-5 md:text-[17px]">
+        ¿No encuentras lo que buscas? Nuestro equipo responde en minutos.
+      </p>
+      <Button href={COMING_SOON_PATH} variant="ghost" event="faq-contactar-soporte" class="mt-5">
+        Contactar soporte
+      </Button>
+    </div>
+
+    <div class="flex flex-1 flex-col gap-3">
+      {
+        FAQ.map((item, index) => (
+          <details name="faq" open={index === 0} class="faq-item group card rounded-2xl px-5 py-5 md:px-[29px] md:py-[25px]">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold md:text-[17px]">
+              {item.question}
+              <span class="grid size-8 shrink-0 place-items-center rounded-full bg-border/8 text-text transition-colors group-open:bg-accent group-open:text-on-accent">
+                <Icon name="plus" size={16} class="group-open:hidden" />
+                <Icon name="minus" size={16} class="hidden group-open:block" />
+              </span>
+            </summary>
+            <p class="mt-3 text-[15px] leading-[25px] text-muted md:mt-3.5 md:pr-12">{item.answer}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+</style>

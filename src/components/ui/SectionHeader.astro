@@ -1,0 +1,47 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  titleAccent: string;
+  subtitle?: string;
+  align?: 'center' | 'left';
+  /** Tamaño del H2: `lg` para secciones, `md` para FAQ. */
+  size?: 'lg' | 'md';
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  titleAccent,
+  subtitle,
+  align = 'center',
+  size = 'lg',
+  class: className,
+} = Astro.props;
+const isCentered = align === 'center';
+
+const TITLE_SIZES = {
+  lg: 'text-[36px] md:text-[48px] xl:text-[56px]',
+  md: 'text-[36px] md:text-[44px] xl:text-[48px]',
+} as const;
+---
+
+<header class:list={[isCentered && 'mx-auto text-center', className]}>
+  <p class="text-xs font-semibold tracking-[0.14em] text-accent-soft uppercase md:text-[13px]">{eyebrow}</p>
+  <h2 class:list={['mt-4 leading-[1.15] font-semibold tracking-tight md:mt-[18px]', TITLE_SIZES[size]]}>
+    {title}<br /><span class="heading-accent">{titleAccent}</span>
+  </h2>
+  {
+    subtitle && (
+      <p
+        class:list={[
+          'mt-4 text-base leading-[1.5] text-muted md:mt-[18px] md:text-lg',
+          isCentered && 'mx-auto max-w-[600px]',
+        ]}
+      >
+        {subtitle}
+      </p>
+    )
+  }
+</header>

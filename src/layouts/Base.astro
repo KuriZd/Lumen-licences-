@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
+import { HOME_PATH, SITE } from '../config/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Para páginas temporales que no deben indexarse. */
+  isNoIndex?: boolean;
+}
+
+const { title = SITE.name, description = SITE.description, isNoIndex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={`${HOME_PATH}favicon.svg`} />
+    <meta name="theme-color" content="#09090b" />
+    {isNoIndex && <meta name="robots" content="noindex" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+
+    <Analytics />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
