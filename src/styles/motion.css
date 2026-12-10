@@ -125,6 +125,10 @@
   [data-reveal-group] > :nth-child(3) {
     --reveal-delay: 110ms;
   }
+
+  [data-reveal-group] > :nth-child(n + 4) {
+    --reveal-delay: 165ms;
+  }
 }
 
 .scroll-progress {
@@ -274,6 +278,40 @@
   }
 }
 
+/* ---------- Campos de formulario ---------- */
+
+/* Marca de válido: aparece solo después de que la persona interactuó y el valor es correcto. */
+.field-valid {
+  color: var(--color-accent-soft);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 200ms var(--ease-out-expo),
+    transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+}
+
+.field-control:user-valid:not(:placeholder-shown):not([aria-invalid='true']) ~ .field-valid {
+  opacity: 1;
+  transform: none;
+}
+
+/* Al enviar con errores: un solo sacudón corto en los campos inválidos (no se repite). */
+.field-shake {
+  animation: field-shake 320ms var(--ease-out-expo);
+}
+
+@keyframes field-shake {
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(3px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+
 /* ---------- Feedback de botones ---------- */
 
 /* Soltar regresa con resorte; presionar responde de inmediato (100ms). */
@@ -382,5 +420,14 @@
 
   .btn-shine::after {
     display: none;
+  }
+
+  .field-shake {
+    animation: none;
+  }
+
+  .field-valid {
+    transform: none;
+    transition-property: opacity;
   }
 }

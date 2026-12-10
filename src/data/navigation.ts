@@ -32,7 +32,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
   {
     title: 'Empresa',
-    links: [soon('Nosotros'), soon('Contacto'), soon('Distribuidores')],
+    links: [soon('Nosotros'), { label: 'Contacto', href: '#contacto' }, soon('Distribuidores')],
   },
   {
     title: 'Ayuda',

@@ -3,7 +3,6 @@ import Button from '../ui/Button.astro';
 import Badge from '../ui/Badge.astro';
 import Icon, { type IconName } from '../ui/Icon.astro';
 import LicenseShowcase from './LicenseShowcase.astro';
-import { COMING_SOON_PATH } from '../../config/site';
 
 const TRUST_ITEMS: readonly { icon: IconName; label: string }[] = [
   { icon: 'credit-card', label: 'Tarjeta, SPEI u OXXO' },
@@ -24,8 +23,8 @@ const TRUST_ITEMS: readonly { icon: IconName; label: string }[] = [
     <p
       class="enter inline-flex items-center gap-2 rounded-full border border-border/10 bg-surface/70 py-[5px] pr-3.5 pl-[5px] text-xs text-muted md:gap-2.5 md:py-[7px] md:pr-[17px] md:pl-[7px] md:text-sm"
     >
-      <Badge>Nuevo</Badge>
-      <span>Creative Cloud Pro ya disponible<span class="max-sm:hidden"> · Activación en minutos</span></span>
+      <Badge>Adobe</Badge>
+      <span>Partner oficial</span>
     </p>
 
     <h1
@@ -37,16 +36,16 @@ const TRUST_ITEMS: readonly { icon: IconName; label: string }[] = [
     </h1>
 
     <p class="enter mt-5 max-w-[680px] text-base leading-[1.65] text-muted md:mt-7 md:text-lg" style="--delay: 380ms">
-      Compra tu licencia de Creative Cloud, Acrobat Pro o una sola app con pago en pesos, factura y
-      activación inmediata. Sin intermediarios raros, sin letras chiquitas.
+      Encuentra el paquete de Adobe que mejor se adapta a tu equipo. Revisamos tus licencias y te
+      capacitamos para aprovechar Creative Cloud, Acrobat Pro y las apps que elijas.
     </p>
 
     <div
       class="enter mt-7 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:gap-3.5"
       style="--delay: 460ms"
     >
-      <Button href="#planes" hasArrow event="hero-ver-planes">Ver planes y precios</Button>
-      <Button href={COMING_SOON_PATH} variant="ghost" event="hero-asesor">Hablar con un asesor</Button>
+      <Button href="#contacto" hasArrow event="hero-asesor">Solicitar diagnóstico</Button>
+      <Button href="#planes" variant="ghost" event="hero-ver-planes">Ver opciones</Button>
     </div>
 
     <ul class="enter mt-7 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm text-muted" style="--delay: 520ms">

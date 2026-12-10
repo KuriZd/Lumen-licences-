@@ -7,17 +7,17 @@ export interface Step {
 export const STEPS: readonly Step[] = [
   {
     number: '01',
-    title: 'Elige tu plan',
-    description: 'Una app, todas las apps o una licencia para tu equipo. Mensual o anual.',
+    title: 'Revisamos tus licencias',
+    description: 'Cuéntanos qué licencias tienes y cuáles son las apps que usa tu equipo.',
   },
   {
     number: '02',
-    title: 'Paga como prefieras',
-    description: 'Tarjeta, transferencia SPEI u OXXO. Recibe tu factura automáticamente.',
+    title: 'Recibe una propuesta',
+    description: 'Te recomendamos un paquete de Adobe y preparamos una cotización para tu organización.',
   },
   {
     number: '03',
-    title: 'Activa y crea',
-    description: 'Inicia sesión con tu Adobe ID, instala tus apps y empieza a crear.',
+    title: 'Activa y capacita a tu equipo',
+    description: 'Te acompañamos en la activación y capacitamos a tu equipo en las herramientas de Adobe.',
   },
 ];

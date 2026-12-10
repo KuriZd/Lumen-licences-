@@ -1,0 +1,40 @@
+---
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  /** Id que referencia el control con `aria-describedby`. */
+  id: string;
+}
+const { id } = Astro.props;
+---
+
+<!-- Mensaje de error en línea: oculto hasta que la validación propia lo muestre (ver src/scripts/contact.ts). -->
+<p id={id} class="field-error flex items-start gap-1.5 text-[13px] text-danger" data-field-error hidden>
+  <Icon name="alert-circle" size={14} class="mt-px shrink-0" />
+  <span data-field-error-text></span>
+</p>
+
+<style>
+  .field-error:not([hidden]) {
+    animation: field-error-in 220ms var(--ease-out-expo);
+  }
+
+  @keyframes field-error-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .field-error:not([hidden]) {
+      animation-name: field-error-fade;
+    }
+
+    @keyframes field-error-fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>

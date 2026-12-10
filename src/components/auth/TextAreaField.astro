@@ -1,0 +1,43 @@
+---
+import Icon from '../ui/Icon.astro';
+import FieldMessage from './FieldMessage.astro';
+import { FIELD_CONTROL_CLASSES, describedBy } from './field';
+
+interface Props {
+  id: string;
+  label: string;
+  name: string;
+  placeholder?: string;
+  rows?: number;
+  isRequired?: boolean;
+  /** Validación en línea (opcional): mensaje cuando el campo está vacío. */
+  errorMessage?: string;
+}
+
+const { id, label, name, placeholder, rows = 4, isRequired = true, errorMessage } = Astro.props;
+const errorId = errorMessage ? `${id}-error` : undefined;
+---
+
+<div class="flex flex-col gap-2">
+  <label for={id} class="text-sm font-medium">{label}</label>
+  <div class="relative">
+    <textarea
+      id={id}
+      name={name}
+      rows={rows}
+      required={isRequired}
+      placeholder={placeholder}
+      aria-describedby={describedBy(errorId)}
+      data-error-missing={errorMessage}
+      class:list={[...FIELD_CONTROL_CLASSES, 'block min-h-[120px] resize-y py-3 leading-relaxed', errorMessage && 'pr-12']}
+    ></textarea>
+    {
+      errorMessage && (
+        <span class="field-valid pointer-events-none absolute top-[15px] right-4 size-4" aria-hidden="true">
+          <Icon name="check" size={16} />
+        </span>
+      )
+    }
+  </div>
+  {errorId && <FieldMessage id={errorId} />}
+</div>

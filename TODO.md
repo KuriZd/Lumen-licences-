@@ -28,6 +28,8 @@ Todos apuntan temporalmente a `/proximamente` (`COMING_SOON_PATH` en `src/config
 - [x] Animaciones (`src/styles/motion.css`): entrada del hero + activación de la tarjeta, flujo de Beneficios, FAQ, selector de facturación, menú móvil y feedback de botones; con `prefers-reduced-motion`
 - [x] Navbar flotante (`Nav.astro` + `src/scripts/nav.ts`): cristal, píldora de sección activa, compactación al scroll, luz de borde, menú móvil con resorte (tokens `--ease-spring-*` en `motion.css`)
 - [x] Botón "Volver al inicio" (`src/components/ui/BackToTop.astro`): aparece tras 120% del viewport, despegue de la flecha al hacer clic, evento `volver-al-inicio`
+- [x] Sección de contacto (`Contact.astro` + `src/scripts/contact.ts`): validación en línea, copiar correo/teléfono, tarjeta de ubicación oscura en lugar del mapa embebido
+- [ ] Confirmar la zona horaria del horario de contacto: dice "hora de la montaña", pero Guadalajara usa la hora del centro
 - [ ] Imagen Open Graph y favicon de marca
 
 ## Cuentas (solo interfaz, sin backend)

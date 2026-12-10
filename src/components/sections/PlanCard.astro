@@ -2,14 +2,12 @@
 import Button from '../ui/Button.astro';
 import Badge from '../ui/Badge.astro';
 import CheckItem from '../ui/CheckItem.astro';
-import { BILLING_NOTE, formatPrice, type Plan } from '../../data/plans';
-import { COMING_SOON_PATH } from '../../config/site';
+import type { Plan } from '../../data/plans';
 
 interface Props {
   plan: Plan;
 }
 const { plan } = Astro.props;
-const DEFAULT_BILLING = 'annual';
 ---
 
 <article
@@ -33,36 +31,8 @@ const DEFAULT_BILLING = 'annual';
   </div>
   <p class="relative mt-4 text-[15px] md:mt-6 xl:min-h-[46px] leading-[23px] text-muted">{plan.description}</p>
 
-  <div class="relative mt-6">
-    {
-      plan.price ? (
-        <>
-          <p
-            class="text-[44px] leading-[52px] font-bold tracking-tight md:text-[56px] md:leading-[66px] xl:text-[clamp(44px,3.9vw,56px)]"
-            data-price-monthly={formatPrice(plan.price.monthly)}
-            data-price-annual={formatPrice(plan.price.annual)}
-          >
-            {formatPrice(plan.price[DEFAULT_BILLING])}
-          </p>
-          <p
-            class="mt-1 text-sm text-muted"
-            data-price-monthly={BILLING_NOTE.monthly}
-            data-price-annual={BILLING_NOTE.annual}
-          >
-            {BILLING_NOTE[DEFAULT_BILLING]}
-          </p>
-        </>
-      ) : (
-        <>
-          <p class="text-[44px] leading-[52px] font-bold tracking-tight md:text-[56px] md:leading-[66px] xl:text-[clamp(44px,3.9vw,56px)]">{plan.priceLabel}</p>
-          <p class="mt-1 text-sm text-muted">{plan.priceNote}</p>
-        </>
-      )
-    }
-  </div>
-
   <Button
-    href={COMING_SOON_PATH}
+    href="#contacto"
     variant={plan.isFeatured ? 'primary' : 'ghost'}
     hasArrow={plan.isFeatured}
     isFullWidth

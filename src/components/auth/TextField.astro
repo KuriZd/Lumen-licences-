@@ -1,5 +1,7 @@
 ---
 import Icon from '../ui/Icon.astro';
+import FieldMessage from './FieldMessage.astro';
+import { FIELD_CONTROL_CLASSES, describedBy } from './field';
 
 interface Props {
   id: string;
@@ -11,6 +13,13 @@ interface Props {
   hint?: string;
   isRequired?: boolean;
   minLength?: number;
+  /**
+   * Validación en línea (opcional): mensaje cuando el campo está vacío. Con él se
+   * renderiza el mensaje de error y la marca de campo válido.
+   */
+  errorMessage?: string;
+  /** Mensaje cuando el formato no es válido (p. ej. un correo sin "@"). */
+  typeErrorMessage?: string;
 }
 
 const {
@@ -23,10 +32,14 @@ const {
   hint,
   isRequired = true,
   minLength,
+  errorMessage,
+  typeErrorMessage,
 } = Astro.props;
 
 const isPassword = type === 'password';
+const hasInlineValidation = Boolean(errorMessage);
 const hintId = hint ? `${id}-hint` : undefined;
+const errorId = hasInlineValidation ? `${id}-error` : undefined;
 ---
 
 <div class="flex flex-col gap-2">
@@ -43,14 +56,10 @@ const hintId = hint ? `${id}-hint` : undefined;
       placeholder={placeholder}
       required={isRequired}
       minlength={minLength}
-      aria-describedby={hintId}
-      class:list={[
-        'h-12 w-full rounded-xl border border-border/10 bg-surface px-4 text-[15px] text-text outline-none placeholder:text-muted',
-        'transition-[border-color,box-shadow] duration-150 hover:border-border/20',
-        'focus:border-accent focus:ring-4 focus:ring-accent/15',
-        'user-invalid:border-danger user-invalid:focus:ring-danger/15',
-        isPassword && 'pr-12',
-      ]}
+      aria-describedby={describedBy(hintId, errorId)}
+      data-error-missing={errorMessage}
+      data-error-type={typeErrorMessage}
+      class:list={[...FIELD_CONTROL_CLASSES, 'h-12', (isPassword || hasInlineValidation) && 'pr-12']}
     />
     {
       isPassword && (
@@ -67,6 +76,14 @@ const hintId = hint ? `${id}-hint` : undefined;
         </button>
       )
     }
+    {
+      hasInlineValidation && !isPassword && (
+        <span class="field-valid pointer-events-none absolute inset-y-0 right-4 my-auto size-4" aria-hidden="true">
+          <Icon name="check" size={16} />
+        </span>
+      )
+    }
   </div>
   {hint && <p id={hintId} class="text-[13px] text-muted">{hint}</p>}
+  {errorId && <FieldMessage id={errorId} />}
 </div>

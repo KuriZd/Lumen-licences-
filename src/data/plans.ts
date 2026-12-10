@@ -1,46 +1,31 @@
-export type Billing = 'monthly' | 'annual';
-
 export interface Plan {
   id: string;
   name: string;
   description: string;
-  /** Precio en MXN por mes. `null` = aún sin definir (TODO.md). */
-  price: Record<Billing, number | null> | null;
-  /** Texto en lugar de precio (p. ej. "Cotiza"). */
-  priceLabel?: string;
-  priceNote?: string;
   cta: string;
   isFeatured: boolean;
   features: readonly string[];
 }
-
-/** Porcentaje de ahorro del plan anual. `null` = pendiente (TODO.md). */
-export const ANNUAL_SAVINGS_PERCENT: number | null = null;
-
-/** Precio de Acrobat Pro en MXN/mes. `null` = pendiente (TODO.md). */
-export const ACROBAT_PRICE: number | null = null;
 
 export const PLANS: readonly Plan[] = [
   {
     id: 'single-app',
     name: 'Una sola app',
     description: 'Photoshop, Illustrator, Premiere Pro u otra app que elijas.',
-    price: { monthly: null, annual: null },
-    cta: 'Elegir mi app',
+    cta: 'Consultar por una app',
     isFeatured: false,
     features: [
       '1 app de tu elección',
       'Almacenamiento en la nube',
       'Actualizaciones incluidas',
-      'Activación en minutos',
+      'Acceso con tu Adobe ID',
     ],
   },
   {
     id: 'cc-pro',
     name: 'Creative Cloud Pro',
     description: 'Todas las apps creativas en un solo plan. El favorito de diseñadores y creadores.',
-    price: { monthly: null, annual: null },
-    cta: 'Comprar ahora',
+    cta: 'Consultar por Creative Cloud',
     isFeatured: true,
     features: [
       '+20 apps creativas',
@@ -54,9 +39,6 @@ export const PLANS: readonly Plan[] = [
     id: 'teams',
     name: 'Equipos y empresas',
     description: 'Licencias para tu equipo con administración centralizada.',
-    price: null,
-    priceLabel: 'Cotiza',
-    priceNote: 'Desde 2 usuarios',
     cta: 'Solicitar cotización',
     isFeatured: false,
     features: [
@@ -77,8 +59,3 @@ const mxn = new Intl.NumberFormat('es-MX', {
 
 export const formatPrice = (value: number | null): string =>
   value === null ? PRICE_PLACEHOLDER : mxn.format(value);
-
-export const BILLING_NOTE: Record<Billing, string> = {
-  monthly: 'MXN / mes · plan mensual',
-  annual: 'MXN / mes · plan anual',
-};

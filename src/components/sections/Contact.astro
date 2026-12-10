@@ -1,0 +1,450 @@
+---
+import SectionHeader from '../ui/SectionHeader.astro';
+import Button from '../ui/Button.astro';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import TextField from '../auth/TextField.astro';
+import TextAreaField from '../auth/TextAreaField.astro';
+
+const email = 'ventas@adobelicense.com';
+const phone = { display: '+52 33 1968 9128', href: 'tel:+523319689128' };
+const address = 'Montes Urales 989, Guadalajara, Jalisco, C. P. 44340';
+const hours = 'Lunes a viernes, 9:00–17:00 (hora de la montaña)';
+const mapQuery = encodeURIComponent(address);
+const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
+
+const SERVICES: readonly string[] = [
+  'Diagnóstico de tus licencias y de cómo las usa tu equipo',
+  'Paquete recomendado y cotización a medida',
+  'Capacitación para aprovechar las herramientas de Adobe',
+];
+
+interface ContactMethod {
+  icon: IconName;
+  label: string;
+  value: string;
+  href: string;
+  event: string;
+  copyLabel: string;
+}
+
+const METHODS: readonly ContactMethod[] = [
+  { icon: 'mail', label: 'Correo', value: email, href: `mailto:${email}`, event: 'contacto-correo', copyLabel: 'correo' },
+  {
+    icon: 'phone',
+    label: 'Teléfono',
+    value: phone.display,
+    href: phone.href,
+    event: 'contacto-telefono',
+    copyLabel: 'teléfono',
+  },
+];
+---
+
+<section id="contacto" class="page-x relative isolate scroll-mt-20 pb-20 md:pb-[120px]">
+  <!-- Luz ambiental de baja intensidad detrás del formulario y de la ubicación. -->
+  <div class="glow -z-10 top-[6%] right-[4%] hidden h-[440px] w-[560px] bg-accent/12 lg:block" aria-hidden="true"></div>
+  <div class="glow -z-10 bottom-[4%] left-[2%] h-[260px] w-[380px] bg-accent/8" aria-hidden="true"></div>
+
+  <div
+    class="mx-auto grid max-w-page gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-x-16 lg:gap-y-14 xl:gap-x-24"
+  >
+    <!-- Presentación -->
+    <div class="lg:col-start-1 lg:row-start-1">
+      <SectionHeader eyebrow="Contacto" title="Hablemos de tu" titleAccent="licenciamiento." align="left" size="md" />
+      <div data-reveal style="--reveal-delay: 80ms">
+        <p class="mt-5 max-w-[440px] text-base leading-relaxed text-muted md:text-lg">
+          Somos partner oficial de Adobe. Así trabajamos con tu organización:
+        </p>
+        <ul class="mt-5 flex flex-col gap-3 text-[15px]">
+          {
+            SERVICES.map((service) => (
+              <li class="flex items-start gap-3">
+                <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-soft">
+                  <Icon name="check" size={12} strokeWidth={2.5} />
+                </span>
+                {service}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <!-- Formulario: la única superficie elevada de la sección. -->
+    <div class="lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+      <div data-reveal style="--reveal-delay: 120ms" class="contact-panel rounded-3xl border border-border/8 bg-surface p-6 sm:p-8 xl:p-10">
+        <h3 class="text-2xl font-semibold tracking-tight md:text-[28px]">Solicita un diagnóstico de licencias</h3>
+        <p class="mt-2 max-w-[460px] text-[15px] leading-relaxed text-muted">
+          Cuéntanos qué necesita tu equipo y te ayudamos a elegir un paquete de Adobe.
+        </p>
+
+        <form id="diagnostico" data-email={email} novalidate hidden class="mt-8 flex-col gap-5">
+          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <TextField
+              id="contact-organization"
+              name="organization"
+              label="Organización"
+              autocomplete="organization"
+              placeholder="Tu empresa o institución"
+              errorMessage="Escribe el nombre de tu organización."
+            />
+            <TextField
+              id="contact-email"
+              name="email"
+              type="email"
+              label="Correo de trabajo"
+              autocomplete="email"
+              placeholder="nombre@empresa.com"
+              errorMessage="Escribe tu correo de trabajo."
+              typeErrorMessage="Revisa el correo: debe verse como nombre@empresa.com."
+            />
+          </div>
+          <TextAreaField
+            id="contact-message"
+            name="message"
+            label="¿Qué necesitas revisar?"
+            placeholder="Por ejemplo, qué apps usa tu equipo o qué licencias quieres renovar."
+            errorMessage="Cuéntanos qué necesitas revisar."
+          />
+          <div class="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-5">
+            <Button type="submit" hasArrow hasShine event="contacto-preparar-correo" class="w-full sm:w-auto">
+              Preparar correo
+            </Button>
+            <p class="text-[13px] leading-snug text-muted sm:max-w-[260px]">
+              Se abrirá tu app de correo con la consulta lista para enviar.
+            </p>
+          </div>
+          <p
+            class="contact-status flex items-start gap-2 rounded-xl bg-accent/10 px-4 py-3 text-[13px] leading-snug text-accent-soft"
+            role="status"
+            data-contact-status
+            hidden
+          >
+            <Icon name="mail" size={16} class="mt-px shrink-0" />
+            <span>
+              Abrimos tu app de correo con la consulta lista. Si no se abrió, escríbenos a
+              <a href={`mailto:${email}`} class="font-semibold underline underline-offset-2">{email}</a>.
+            </span>
+          </p>
+        </form>
+        <noscript>
+          <Button href={`mailto:${email}`} class="mt-6" hasArrow>Escribir a ventas</Button>
+        </noscript>
+      </div>
+    </div>
+
+    <!-- Datos de contacto y ubicación -->
+    <div class="min-w-0 lg:col-start-1 lg:row-start-2">
+      <ul data-reveal-group class="divide-y divide-border/8 border-y border-border/8">
+        {
+          METHODS.map((method) => (
+            <li class="flex items-center gap-2">
+              <a
+                href={method.href}
+                data-umami-event={method.event}
+                class="contact-method link-arrow group flex min-w-0 flex-1 items-center gap-4 py-4"
+              >
+                <span class="contact-icon grid size-11 shrink-0 place-items-center rounded-xl bg-accent/12 text-accent-soft">
+                  <Icon name={method.icon} size={20} />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[13px] text-muted">{method.label}</span>
+                  <span class="block font-medium break-all transition-colors duration-200 group-hover:text-accent-soft">
+                    {method.value}
+                  </span>
+                </span>
+                <Icon name="arrow-right" size={18} class="btn-arrow shrink-0 text-muted max-sm:hidden" />
+              </a>
+              <button
+                type="button"
+                class="copy-button grid size-10 shrink-0 place-items-center rounded-full text-muted"
+                aria-label={`Copiar ${method.copyLabel}`}
+                title={`Copiar ${method.copyLabel}`}
+                data-copy={method.value}
+                data-copy-label={method.copyLabel}
+                data-umami-event="contacto-copiar"
+                data-umami-event-dato={method.copyLabel}
+              >
+                <Icon name="copy" size={16} class="copy-icon" />
+                <Icon name="check" size={16} class="copy-icon-done" />
+              </button>
+            </li>
+          ))
+        }
+        <li class="flex items-center gap-4 py-4">
+          <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-border/5 text-muted">
+            <Icon name="clock" size={20} />
+          </span>
+          <span>
+            <span class="block text-[13px] text-muted">Horario</span>
+            <span class="block font-medium">{hours}</span>
+          </span>
+        </li>
+      </ul>
+      <span class="sr-only" role="status" data-copy-status></span>
+
+      <!-- Ubicación: tarjeta oscura con acceso a Google Maps (el mapa embebido no se puede tematizar). -->
+      <div
+        data-reveal
+        style="--reveal-delay: 120ms"
+        class="location group relative mt-6 overflow-hidden rounded-2xl border border-border/8 bg-surface"
+      >
+        <div class="relative h-28 md:h-32" aria-hidden="true">
+          <svg
+            class="location-streets absolute inset-0 size-full text-text"
+            viewBox="0 0 480 140"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+            stroke="currentColor"
+          >
+            <g stroke-opacity="0.07" stroke-width="1.5">
+              <path d="M-10 22 490 6" /><path d="M-10 58 490 42" /><path d="M-10 98 490 82" />
+              <path d="M-10 134 490 118" /><path d="M60 -10 44 150" /><path d="M140 -10 124 150" />
+              <path d="M220 -10 204 150" /><path d="M380 -10 364 150" /><path d="M450 -10 434 150" />
+            </g>
+            <path d="M-10 150 300 -10" stroke-opacity="0.1" stroke-width="7" />
+            <path d="M296 -10 282 150" stroke-opacity="0.1" stroke-width="5" />
+          </svg>
+          <span class="location-halo absolute top-1/2 left-[61%] size-24 -translate-1/2 rounded-full bg-accent/25 blur-2xl"></span>
+          <span
+            class="location-pin absolute top-1/2 left-[61%] -mt-5 -ml-5 grid size-10 place-items-center rounded-full bg-accent text-on-accent"
+          >
+            <Icon name="map-pin" size={18} />
+          </span>
+          <span class="absolute inset-x-0 bottom-0 h-10 bg-linear-to-t from-surface to-transparent"></span>
+        </div>
+        <div class="flex flex-col gap-4 p-5 pt-2">
+          <address class="not-italic">
+            <span class="block text-[13px] text-muted">Dirección</span>
+            <span class="mt-0.5 block font-medium">{address}</span>
+          </address>
+          <div class="flex shrink-0 items-center gap-5 text-sm font-semibold">
+            <a
+              href={mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="contacto-mapa"
+              class="location-main link-arrow inline-flex items-center gap-1.5 text-accent-soft"
+            >
+              Abrir en Google Maps
+              <Icon name="arrow-up-right" size={16} class="arrow-diagonal" />
+              <span class="sr-only">(se abre en una pestaña nueva)</span>
+            </a>
+            <a
+              href={directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="contacto-como-llegar"
+              class="relative z-10 text-muted transition-colors duration-200 hover:text-text"
+            >
+              Cómo llegar<span class="sr-only"> (se abre en una pestaña nueva)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Filo de luz superior, como la nav: el mismo material en todo Lumen. */
+  .contact-panel {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-border) 7%, transparent);
+  }
+
+  /* ---------- Medios de contacto ---------- */
+
+  .contact-icon {
+    transition: background-color 200ms var(--ease-out-expo);
+  }
+
+  .contact-icon :global(svg) {
+    transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  .contact-method:hover .contact-icon,
+  .contact-method:focus-visible .contact-icon {
+    background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+
+  .contact-method:hover .contact-icon :global(svg),
+  .contact-method:focus-visible .contact-icon :global(svg) {
+    transform: translateY(-1px) rotate(-8deg);
+  }
+
+  /* Copiar: el ícono se intercambia por una palomita con resorte. */
+  .copy-button {
+    display: grid;
+    transition:
+      color 200ms var(--ease-out-expo),
+      background-color 200ms var(--ease-out-expo),
+      transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  .copy-button:hover {
+    color: var(--color-text);
+    background-color: color-mix(in srgb, var(--color-border) 6%, transparent);
+  }
+
+  .copy-button:active {
+    transform: scale(0.9);
+    transition-duration: 200ms, 200ms, 100ms;
+  }
+
+  .copy-button :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 150ms var(--ease-out-expo),
+      transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  .copy-button :global(.copy-icon-done) {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  .copy-button[data-copied] {
+    color: var(--color-accent-soft);
+  }
+
+  .copy-button[data-copied] :global(.copy-icon) {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  .copy-button[data-copied] :global(.copy-icon-done) {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- Ubicación ---------- */
+
+  /* Toda la tarjeta abre el mapa; "Cómo llegar" queda por encima. */
+  .location-main::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .location-main:focus-visible {
+    outline: none;
+  }
+
+  .location:has(.location-main:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .location {
+    transition: border-color 300ms var(--ease-out-expo);
+  }
+
+  .location-streets {
+    mask: radial-gradient(ellipse 70% 90% at 61% 50%, #000 30%, transparent 100%);
+    transition: transform 700ms var(--ease-out-expo);
+  }
+
+  .location-pin {
+    transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  .location-halo {
+    opacity: 0.7;
+    transition:
+      opacity 400ms var(--ease-out-expo),
+      scale 500ms var(--ease-out-expo);
+  }
+
+  .arrow-diagonal {
+    transition: transform var(--duration-spring-snappy) var(--ease-spring-snappy);
+  }
+
+  @media (hover: hover) {
+    .location:hover {
+      border-color: color-mix(in srgb, var(--color-accent-soft) 25%, transparent);
+    }
+
+    .location:hover .location-streets {
+      transform: scale(1.04);
+    }
+
+    .location:hover .location-pin {
+      transform: translateY(-4px);
+    }
+
+    .location:hover .location-halo {
+      opacity: 1;
+      scale: 1.2;
+    }
+
+    .location:hover .arrow-diagonal {
+      transform: translate(2px, -2px);
+    }
+  }
+
+  .location-main:focus-visible .arrow-diagonal {
+    transform: translate(2px, -2px);
+  }
+
+  .location:active .location-pin {
+    transform: translateY(-1px) scale(0.94);
+    transition-duration: 100ms;
+  }
+
+  /* ---------- Estado tras preparar el correo ---------- */
+
+  .contact-status:not([hidden]) {
+    animation: status-in 300ms var(--ease-out-expo);
+  }
+
+  @keyframes status-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-icon :global(svg),
+    .copy-button,
+    .copy-button :global(svg),
+    .location-streets,
+    .location-pin,
+    .arrow-diagonal {
+      transition-property: opacity, color, background-color;
+    }
+
+    .contact-method:hover .contact-icon :global(svg),
+    .contact-method:focus-visible .contact-icon :global(svg),
+    .copy-button:active,
+    .copy-button :global(svg),
+    .location:hover .location-streets,
+    .location:hover .location-pin,
+    .location:active .location-pin,
+    .location:hover .arrow-diagonal,
+    .location-main:focus-visible .arrow-diagonal {
+      transform: none;
+    }
+
+    .location:hover .location-halo {
+      scale: none;
+    }
+
+    .contact-status:not([hidden]) {
+      animation-name: status-fade;
+    }
+
+    @keyframes status-fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { initContact } from '../../scripts/contact';
+
+  initContact();
+</script>

@@ -14,7 +14,7 @@ export const ROUTES = {
 export const SITE = {
   name: 'Lumen Licencias',
   description:
-    'Licencias de Creative Cloud, Acrobat Pro y apps de Adobe con pago en pesos, factura CFDI y activación inmediata.',
+    'Diagnóstico y cotización de licencias de Adobe para tu organización, con capacitación para tu equipo.',
   locale: 'es_MX',
 } as const;
 
